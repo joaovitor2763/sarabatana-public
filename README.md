@@ -2,7 +2,7 @@
 
 **[Jogar agora](https://claude.ai/artifact/16vvuGd39mHsvM7aJTyYjE)**, no celular ou no computador, em português ou inglês.
 
-![Paina defendendo a fábrica do Papai Noel](docs/img/heroi.jpg)
+![Paina defendendo a fábrica do Papai Noel](docs/img/capa.jpg)
 
 Você é a Paina, uma bichinha branca e fofa com uma sarabatana e bons pulmões. Os goblins querem a fábrica de brinquedos do Papai Noel. Segure o quanto conseguir.
 
@@ -10,7 +10,7 @@ Você é a Paina, uma bichinha branca e fofa com uma sarabatana e bons pulmões.
 
 ## Como criamos um jogo que as pessoas querem jogar
 
-O jogo foi feito em menos de três dias, por uma pessoa conversando com uma inteligência artificial. **[Leia a história completa](docs/COMO-CRIAMOS.md)**: o que saiu feio, o que mudou depois de cada partida, como escolhemos as ferramentas de 3D, o que faz alguém querer voltar e o que ainda não sabemos.
+O jogo foi feito em menos de três dias, por uma pessoa conversando com uma inteligência artificial. **[Leia como criamos um jogo que as pessoas querem jogar](docs/COMO-CRIAMOS.md)**: oito passos, cada um com o prompt para copiar, do conserto da base ao que faz o jogador voltar.
 
 Para refazer ou criar peças:
 

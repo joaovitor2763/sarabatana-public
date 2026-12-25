@@ -1,256 +1,256 @@
 # Como criamos um jogo que as pessoas querem jogar
 
-*Sarabatana é um jogo de navegador em que a Paina, uma bichinha branca e fofa, defende a fábrica do Papai Noel soprando bolas de neve em goblins. Foi feito em menos de três dias, de 22 a 25 de dezembro de 2026, por uma pessoa conversando com uma inteligência artificial.*
+**E os prompts para você fazer o seu.**
 
-![Paina na frente da fábrica do Papai Noel, com o Breu chegando](img/heroi.jpg)
+![Paina defendendo a fábrica do Papai Noel](img/capa.jpg)
 
-O João pedia, jogava e dizia o que sentia. O Claude, a IA da Anthropic, desenhava, programava, testava e corrigia. Quase nenhuma instrução foi técnica. As que mais mudaram o jogo foram frases como "ainda tá bem feio", "a Paina morre do nada" e "isso prenderia as pessoas por muito tempo?".
+Todo mundo está fazendo jogos bonitos, em 3D e realistas. Mas estão fazendo um jogo a que o jogador volta?
 
-Este texto conta o que aconteceu, o que deu errado e o que levamos disso.
+O Sarabatana roda no navegador do celular. A Paina, uma bichinha branca e fofa, sopra bolas de neve em goblins para defender a fábrica do Papai Noel. Ele foi feito em menos de três dias, de 22 a 25 de dezembro de 2026, pelo João conversando com o Claude. Um pedia, jogava e dizia o que sentia. O outro desenhava, programava e corrigia.
 
-**Uma ressalva antes de começar.** O título é a meta, não um resultado medido. Até agora, quem jogou e opinou foi basicamente o João. Não temos dados de quanto tempo as pessoas ficam, nem de quantas voltam, e a dificuldade não foi ajustada com outros jogadores. O que está aqui é o que fizemos para chegar lá e o que ainda falta provar.
+O jogo já estava bonito quando percebemos que faltava o principal. As mudanças que vieram depois seguem padrões que já funcionam em jogos que muita gente repete, como Vampire Survivors, Hades e Wordle.
 
-**Se você só tem um minuto, os aprendizados são estes:**
+**[Jogue aqui](https://claude.ai/artifact/16vvuGd39mHsvM7aJTyYjE)** · **[Pegue o código, os modelos e os prompts](https://github.com/joaovitor2763/sarabatana-public)**
 
-1. Escolha o visual com um desenho antes de fazer qualquer coisa em 3D.
-2. Compare sempre com a tela real do jogador, lado a lado com o desenho e com a versão anterior.
-3. Leve a sério o que o jogador sente, mas procure a causa. Ela raramente está onde parece.
-4. Morrer é aceitável. Morrer sem entender o motivo, não.
-5. Teste as ferramentas com a mesma peça, na mesma luz, e fique com a melhor, mesmo que seja a antiga.
-6. Mude uma coisa por vez quando não souber o que está errado.
-7. Ser divertido e dar vontade de voltar são problemas diferentes.
-8. Peça à IA uma opinião honesta, e não só um serviço.
+**O que você vai encontrar:**
+
+1. Como consertar a base, para a pessoa chegar à segunda partida
+2. A pergunta que mudou o jogo
+3. Bônus que combinam, para nenhuma partida ser igual
+4. Algo que fica guardado
+5. Surpresas
+6. Um motivo para abrir amanhã
+7. Como deixar bonito, do desenho ao 3D
+8. Como pedir para render mais
+
+*As imagens de conversa são recriações, com as palavras originais. Os prompts marcados como "adaptado" foram reescritos para servir ao seu jogo. Os nossos, sem retoque, estão em [PROMPTS.md](PROMPTS.md).*
 
 ---
 
-## 1. Realista demais, e feio
+## Passo 1: Conserte a base
 
-O ponto de partida era um jogo simples de navegador: um bicho branco com uma zarabatana numa floresta de sequoias. O primeiro pedido foi melhorar muito o visual, com cara de jogo grande. Saiu isto:
+Ninguém volta a um jogo que parece injusto. Depois das primeiras partidas de verdade, o João reclamou:
 
-![A primeira tentativa, realista e escura](img/realista.jpg)
+![O João diz que a Paina morre do nada](img/conversa-morre-do-nada.jpg)
 
-Tecnicamente havia muito trabalho ali: luz atravessando as árvores, névoa, pelo. O João olhou no celular e respondeu:
+O caminho fácil era dar mais vida a ela. Em vez disso, simulamos partidas e anotamos cada golpe. Em metade delas, quem caía era a **fábrica**, e a tela não explicava nada. Na outra metade, a maioria dos golpes vinha de fora da tela.
 
-> "Tá muito feio. Ao invés de super-realista, faça algo super legal e bonito."
+Não era dificuldade, era falta de informação. Agora a tela mostra de onde veio o golpe, a fábrica avisa quando está em perigo e o fim diz o que derrubou você.
 
-Ele tinha razão. O realismo cobra perfeição, e num celular ele vira uma mancha escura. Um estilo próprio, claro e fofo, perdoa mais e fica na memória.
+Depois veio o ritmo: "as ondas talvez estejam muito rápidas". Os goblins entravam quase todos em 10 segundos. Passaram a vir em grupos de cinco, com 8 segundos de descanso entre as ondas.
 
-**O que aprendemos:** "mais realista" não é o mesmo que "mais bonito". Num jogo pequeno, um estilo definido vale mais do que detalhe.
+**Prompt (adaptado):**
 
-## 2. Primeiro o desenho, depois o jogo
+```text
+Joguei e senti que [o que você sentiu, por exemplo: morro do nada].
 
-Mudar para um estilo colorido não resolveu de imediato. O bicho continuava feio, os cenários pareciam crus, e cada rodada gastava horas para melhorar um pouco. Chegamos a oferecer três bichos diferentes, já modelados. O João escolheu o Floco, o primeiro, mas o conjunto seguia ruim.
+Não mude a dificuldade ainda. Primeiro simule várias partidas e registre
+cada dano: de onde veio, se estava na tela e o que encerrou a partida.
+Me diga a causa com números. Depois corrija, começando pelo que faz o
+jogador não entender por que perdeu.
+```
 
-![As três opções de bicho](img/tres-opcoes.jpg)
+**Leve com você:** perder é aceitável. Perder sem entender, não.
 
-A virada veio com esta bronca:
+## Passo 2: Faça a pergunta difícil
 
-> "Ainda ruim. Melhore tudo 100 vezes. Pare, pense e, se precisar, crie imagens."
+No dia 25, com o jogo bonito e rodando liso, o João não pediu mais nada bonito. Perguntou isto:
 
-Paramos de programar e fizemos só desenhos: como seria uma cena perfeita desse jogo? Quando o desenho certo apareceu, a reação foi outra: "Esse sim! Isso aí é animal mesmo."
+![O João pergunta se o jogo prenderia as pessoas, e o Claude responde que ainda não](img/conversa-prenderia.jpg)
 
-A partir daí, aquele desenho virou a régua. Nada mais era avaliado com "ficou bom?", e sim com "está perto do desenho?". Essa pergunta tem resposta.
+Foi a mensagem mais importante do projeto. Ela pede uma opinião, um motivo e uma mudança, e dá espaço para ouvir "não". Cada defeito da lista virou um dos próximos quatro passos.
 
-![À esquerda, o jogo; à direita, o desenho que servia de alvo](img/jogo-e-desenho.jpg)
-
-O João também pediu que toda imagem viesse com três versões lado a lado: antes, agora e o alvo. Parece detalhe, mas foi uma das regras que mais ajudou, porque acaba com a impressão de que "melhorou" quando só ficou diferente.
-
-[Aqui está a evolução inteira](evolucao.jpg), do jogo original até o alvo, com o horário de cada etapa.
-
-**O que aprendemos:** um desenho custa segundos, um modelo 3D custa minutos ou horas. Erre no desenho. E aprove com a câmera do jogo, no celular, porque uma peça linda de perto pode sumir na tela.
-
-## 3. O jogador descreve o sintoma, não a causa
-
-Boa parte do trabalho foi traduzir uma sensação em um defeito. Alguns casos:
-
-| O que o João disse | O que era | O que mudou |
-|---|---|---|
-| Um clarão azul "na tela toda, super rápido", andando e atirando ao mesmo tempo | O jogo baixava a qualidade sozinho para não travar, e a troca limpava a tela por um instante | A troca deixou de apagar a imagem |
-| Um print com a perna circulada | Ao andar, a perna puxava a barra da roupa. O Claude, na primeira vez, achou que fosse uma folha | A roupa passou a obedecer menos à perna |
-| "Tá tudo muito igual" | Os goblins e as árvores eram cópias | Tamanhos, cores e formatos variados |
-| "Às vezes a Paina morre do nada" | Metade das vezes nem era ela | Contamos logo abaixo |
-| "O mouse e a mira parecem duas coisas diferentes", no iPad | O iPad não deixa um jogo prender o cursor. Eram mesmo duas coisas | A mira virou o próprio cursor, e a câmera gira aos poucos |
-| "As ondas talvez estejam muito rápidas" | Os goblins de cada onda entravam quase todos em 10 segundos | Grupos de cinco com pausa, e 8 segundos de descanso em vez de 3 |
-| "Tem algo estranho", com a Paina quase preta no iPhone | Provavelmente memória: as peças novas pesavam demais | Texturas menores no celular. O João confirmou que resolveu |
-
-![A passada depois do conserto: a roupa não é mais puxada](img/passada.jpg)
-
-### "A Paina morre do nada"
-
-Esta foi a queixa mais importante de todas, e a mais fácil de responder errado. O caminho óbvio seria dar mais vida para a Paina.
-
-Em vez disso, simulamos partidas anotando cada golpe. Em metade delas, quem caía era a **fábrica**, o que também encerra o jogo, mas a tela mostrava a Paina desabando sem explicar nada. Na outra metade, a maioria dos golpes vinha de fora da tela, e dois seguidos a derrubavam em um segundo.
-
-O problema não era a dificuldade. Era falta de informação. Então:
-
-- a fábrica ganhou um final próprio, e avisos em 50%, 25% e 10%;
-- a tela passou a mostrar de onde veio o golpe;
-- depois de um golpe, a Paina fica protegida por quase um segundo;
-- com vida sobrando, nenhum golpe a derruba direto: ela fica no último coração, em câmera lenta;
-- a tela final diz o que derrubou você.
-
-### O que ninguém reclamou, mas estava errado
-
-Numa das noites, o João foi dormir com um pedido: "Quero acordar com um jogo bem melhor em todos os sentidos. Me surpreenda." Em vez de enfeitar, medimos o básico, e o básico estava quebrado:
-
-- nenhum sopro curto acertava um goblin correndo de lado;
-- 68% dos dardos atravessavam troncos finos;
-- os goblins andavam no fundo do lago;
-- na cabeça do brutamontes, 71% da área não contava como cabeça.
-
-Ninguém tinha apontado nada disso. Quem joga só sente que "não encaixa". Depois do conserto, 24 de 24 sopros curtos acertaram o goblin de perto, e nenhum dardo do teste passou pelo tronco.
-
-**O que aprendemos:** acredite no sintoma e desconfie do diagnóstico, inclusive do seu. Antes de mudar a dificuldade, confira se o jogador entende o que aconteceu. E meça o que parece óbvio.
-
-## 4. Um tema com objetivo claro
-
-Na véspera do Natal, o João propôs uma edição especial: a Paina protegendo a fábrica de brinquedos do Papai Noel. A ordem que ele pediu virou nosso método: **primeiro as imagens, depois um pedaço pequeno, e só então o jogo inteiro.**
-
-O tema trouxe mais do que neve. Antes, a Paina caçava goblins numa floresta. Agora há algo para defender, e qualquer pessoa entende em segundos. Várias ideias dele encaixaram aí: bolas de neve no lugar dos dardos, gelo no lugar de fogo, capivaras que largam ajuda enquanto fogem.
-
-O vilão que ele imaginou primeiro era o Grinch. Como é um personagem protegido, criamos o Breu, um acendedor de lampiões que apaga as luzes, e trouxemos o Krampus, que é folclore.
-
-### O mapa que ficou "muito simples e pequeno"
-
-Com a fábrica no centro, o vale antigo ficou grande demais. Desenhamos um menor, e o João respondeu: "Gostei até do desenho, mas muito simples e pequeno." Como era só um desenho, refazer custou cinco minutos, e não um dia.
-
-![O primeiro desenho do mapa e o que foi para o jogo](img/mapa-dois-desenhos.jpg)
-
-O primeiro era simétrico, com quatro cantos iguais. O segundo tem seis lugares com motivo para existir: a rampa do trenó serve para saltar e planar, a ponte é um atalho, a feirinha dá cobertura.
-
-### Menos coisas na tela
-
-O João também reclamou dos comandos: muita informação e pouco espaço para dois polegares. O Claude foi estudar interface de jogos e voltou com três falhas que os dois tinham deixado passar: o objetivo não estava claro, a fábrica caía sem aviso e o final não dava vontade de tentar de novo. A tela ficou mais limpa, os botões somem quando não são úteis, e o fim da partida ganhou o botão grande de tentar outra vez e um cartão para mandar aos amigos.
-
-![Menu, partida, escolha de presente e Oficina](img/telas.jpg)
-
-**O que aprendemos:** um bom tema explica as regras sozinho. E quando algo sair "simples demais", descubra isso num desenho.
-
-## 5. A busca pelo 3D que chegasse perto do desenho
-
-Aqui está a parte com mais tentativa e erro. Passamos por seis jeitos de transformar um desenho em peça de jogo:
-
-| Jeito | Como foi |
+| O que fazia largar | O que entrou |
 |---|---|
-| Esculpir por código | Serve para formas simples. Os personagens pareciam balões |
-| Gerador no Mac do João (Pixal3D) | O primeiro resultado bom, e de graça. Mas uma peça levava de 10 a 90 minutos, e o Mac precisava ficar ligado |
-| 3D Builds, do Claude | Bem melhor que o nosso código. A pintura foi feita por cima |
-| Fable, outro modelo da Anthropic | A mais fiel ao desenho, vista de frente. O lado e as costas só espelhavam a frente |
-| Meshy, pelo fal.ai | Muito bom, por cerca de US$ 1,20 a peça |
-| **Tripo, pelo fal.ai** | **O escolhido.** Volume de verdade em toda a volta, por US$ 0,40 e um minuto e meio cada peça |
+| Os bônus só somavam | Presentes que combinam |
+| Nada ficava de uma partida para a outra | Oficina |
+| As partidas se pareciam | Surpresas |
+| Faltava alguém com quem se comparar | Desafio do dia |
 
-Dois momentos dessa busca merecem ser contados.
+**Prompt (adaptado):**
 
-**O Claude errou, e o João insistiu.** Quando ele sugeriu o 3D Builds, a resposta foi que o ganho seria pequeno, porque a ferramenta é feita para objetos físicos. Ele pediu para testar mesmo assim, lado a lado. O 3D Builds ganhou do nosso código com folga. Sem a insistência, teríamos ficado com a versão pior por causa de uma opinião bem escrita.
+```text
+Você acha que este jogo prenderia as pessoas por muito tempo? Por quê?
+O que mudaria?
 
-**A comparação decidiu, não a ferramenta.** Fizemos a mesma lanterna de vários jeitos e pusemos todas no mesmo lugar do jogo, na mesma luz:
+Seja honesto. Liste o que já prende e o que faz largar. Para cada motivo
+de largar, proponha uma mudança e diga em qual jogo conhecido ela já
+funciona. Ordene pelo que mais muda o jogo.
+Deixe de fora energia que acaba, espera forçada e punição por não entrar.
+```
 
-![A mesma lanterna, em sete versões, dentro do jogo](img/lanterna-geradores.jpg)
+![O João pede para implementar tudo e, 47 minutos depois, diz que está bom de jogar](img/conversa-implemente.jpg)
 
-A resposta ficou evidente em segundos. Depois disso, geramos 16 peças no Tripo e **13 entraram no jogo**. A ponte, a árvore grande e o trenó novos perderam para os que já estavam lá e ficaram de fora, apesar de pagos.
+## Passo 3: Faça cada partida ser diferente
 
-![Peças feitas no Tripo](img/tripo-dez-pecas.jpg)
+**O padrão:** em [Vampire Survivors](https://en.wikipedia.org/wiki/Vampire_Survivors), a maioria das armas tem uma forma evoluída, que costuma depender de ter o item certo junto. Você joga de novo para montar outra combinação.
 
-A conta dessa etapa foi de uns US$ 5 em Tripo e US$ 3 nos outros testes, sem contar um gerador cujo preço não conseguimos confirmar.
+**No nosso jogo:** entre as ondas, você escolhe um presente. Antes, quase todos diziam "mais dano". Agora são oito pares que se juntam numa carta dourada. Neve compacta com Ponta de gelo vira uma bola gigante que derruba a fila inteira. Frio em cadeia faz o gelo passar de goblin em goblin.
 
-O passo a passo, com os comandos, está no [guia do fal.ai](GUIA-FAL.md).
+A coleção mostra os pares que você ainda não achou. É um convite para a próxima partida.
 
-**O que aprendemos:** compare ferramentas com a mesma peça, dentro do produto. Peça nova não entra por ser nova. E um teste barato vale mais do que uma opinião, principalmente quando a opinião é da IA.
+![A carta dourada de uma combinação e a coleção de pares](img/combinacoes.jpg)
 
-## 6. "Não sei se é luz, sombra ou textura"
+**Prompt (adaptado):**
 
-Com as peças novas no lugar, algo ainda não convencia. O João descreveu assim:
+```text
+Hoje os bônus do jogo só somam força. Crie 8 pares de bônus que, juntos,
+mudam o jeito de jogar, e não só os números.
 
-> "Falta um pouquinho de cuidado, um pouquinho de detalhe. Não sei se é luz, não sei se é sombra, não sei se é textura."
+Quando o jogador tiver os dois de um par, ofereça uma carta especial.
+Mostre em cada bônus com qual outro ele combina. Guarde as combinações
+descobertas numa coleção, com as que faltam em cinza.
+```
 
-Em vez de mexer em tudo, testamos uma coisa por vez, na mesma cena. A luz não era o problema. O que faltava era **textura** e **encaixe**:
+## Passo 4: Deixe algo guardado
 
-- o jogo tem um padrão de feltro em tudo, mas ele esticava junto com a peça e sumia nas grandes;
-- a neve das peças era lilás, e a do chão, branca;
-- as peças pareciam pousadas no chão, sem neve acumulada na base.
+**O padrão:** em [Hades](https://www.vice.com/en/article/how-hades-made-a-genre-known-for-being-impossibly-hard-accessible), morrer devolve você ao começo, mas também dá a chance de investir em melhorias para a próxima tentativa. Segundo o diretor criativo, "toda partida conta" foi uma frase-chave da criação do jogo.
 
-![Antes e depois do acabamento](img/acabamento.jpg)
+**No nosso jogo:** cada onda vencida dá sementes, e elas ficam com você mesmo quando a partida acaba. Na Oficina, elas compram sarabatanas que jogam de um jeito diferente, roupas para a Paina e melhorias da vila. E há sempre três missões abertas.
 
-Nessa mesma conversa ele perguntou: "Talvez pegadas que somem? Ou isso pesaria muito?" Não pesou, porque são marcas planas, em número limitado, e as antigas vão sumindo. São pequenas e fazem o mundo parecer vivo.
+![As sarabatanas e as missões da Oficina](img/oficina.jpg)
 
-**O que aprendemos:** quando ninguém sabe dizer o que está errado, isole. Mudar tudo junto pode até melhorar, mas você não descobre por quê.
+**Prompt (adaptado):**
 
-## 7. Divertido não é o mesmo que dar vontade de voltar
+```text
+Faça toda partida valer alguma coisa, inclusive as perdidas.
 
-No dia 25, com o jogo bonito e funcionando, o João fez a pergunta que dá nome a este texto:
+Crie uma moeda que o jogador ganha a cada onda vencida e uma loja no menu.
+Venda opções que mudam o jeito de jogar, com vantagem e desvantagem, e
+itens só de aparência. Mantenha 3 missões curtas sempre abertas.
+Salve no aparelho e teste fechando e abrindo o jogo.
+```
 
-> "Você acha que esse jogo prenderia as pessoas jogando por muito tempo? Por quê? O que mudaria?"
+## Passo 5: Surpreenda
 
-A resposta honesta foi: **por muito tempo, ainda não.** O jogo segurava bem as primeiras partidas, mas dava poucos motivos para voltar no dia seguinte:
+**O padrão:** o que não dá para prever chama mais. Num [estudo de Princeton](https://www.cs.princeton.edu/research/techreps/920) com um jogo feito para o teste, as pessoas preferiram recompensas variáveis às fixas, com a mesma média. A preferência sumiu quando a variação ficou grande demais, então o segredo é surpreender sem frustrar.
 
-- nada ficava de uma partida para a outra;
-- as partidas eram parecidas;
-- os bônus só somavam força, sem mudar o jeito de jogar;
-- não havia com quem se comparar.
+**No nosso jogo:** a cada três ou quatro ondas vem algo fora do padrão. Pode ser uma guerra de neve com munição à vontade, uma nevasca, a lua que faz pular alto ou um gatuno dourado que foge com um prêmio.
 
-Cada problema virou uma mudança:
+![Guerra de neve: muitos goblins e bolas que não acabam](img/surpresa.jpg)
 
-| Problema | O que entrou |
-|---|---|
-| Os bônus só somavam | **Combinações.** Certos pares de presentes se juntam numa carta dourada que muda o jogo. São oito: uma vira bola de neve gigante, outra faz o gelo passar de goblin em goblin |
-| Nada ficava | **Oficina.** Cada partida dá sementes, que compram sarabatanas diferentes, cachecóis e melhorias da vila. Há sempre três missões abertas |
-| Partidas parecidas | **Surpresas.** A cada três ou quatro ondas vem algo fora do padrão: guerra de neve, nevasca, lua que faz pular alto, um gatuno dourado |
-| Sem comparação | **Desafio do dia.** O mesmo vale, as mesmas ondas e os mesmos presentes para todo mundo naquele dia, com um cartão do resultado para mandar aos amigos |
+**Prompt (adaptado):**
 
-![Combinação, coleção de combinações, Oficina e missões](img/motivos-para-voltar.jpg)
+```text
+Depois da onda 7, as partidas ficam parecidas. A cada 3 ou 4 ondas, coloque
+um evento que muda a regra por uma onda só.
 
-![Uma surpresa, o começo do desafio do dia e o cartão do resultado](img/surpresa-e-desafio.jpg)
+Quero [4] eventos diferentes entre si: um que dá poder, um que atrapalha,
+um que muda o movimento e um com prêmio para quem arriscar.
+Anuncie com um nome e uma frase curta. Nunca repita o mesmo em seguida.
+```
+
+## Passo 6: Dê um motivo para abrir amanhã
+
+**O padrão:** o [Wordle](https://en.wikipedia.org/wiki/Wordle) tem uma palavra por dia, igual para todos. Ele explodiu depois que ganhou um jeito fácil de compartilhar o resultado: foi de 90 jogadores em novembro de 2021 para mais de 300 mil em dois meses. Antes dele, o [Spelunky](https://www.pcgamer.com/uk/spelunky-gets-competitive-with-the-steam-exclusive-daily-challenge) já tinha uma fase nova por dia, a mesma para todos.
+
+**No nosso jogo:** o Desafio do dia tem o mesmo vale, as mesmas ondas e os mesmos presentes para todo mundo. No fim sai um cartão com o resultado e uma pergunta: "E você?". Ele cabe numa mensagem para um amigo e já leva o código para jogar.
+
+![O começo do desafio do dia e o cartão para compartilhar](img/desafio-do-dia.jpg)
 
 *Os números do cartão são de exemplo.*
 
-### O que decidimos não fazer
+**Prompt (adaptado):**
 
-Existem formas conhecidas de prender gente que funcionam contra o jogador. Deixamos de fora energia que acaba, espera forçada e punição para quem passa um dia sem jogar. No Sarabatana, um dia perdido não custa nada, e o desafio pode ser tentado quantas vezes quiser. A ideia é que a pessoa volte porque quer.
+```text
+Crie um desafio do dia. Use a data para sortear mapa, inimigos e bônus,
+de modo que todos joguem exatamente a mesma partida, sem servidor.
 
-Depois dessa rodada, o João jogou de novo e escreveu: "Tá bom de jogar."
+No fim, gere uma imagem para compartilhar com o resultado, a data,
+a pergunta "E você?" e um QR code para o jogo.
+Quem perder um dia não perde nada.
+```
 
-**O que aprendemos:** o que traz alguém de volta é variedade, algo que se acumula e alguém para desafiar. Gráfico chama para a primeira partida, mas não para a décima.
+**O que deixamos de fora:** energia que acaba, espera forçada e castigo para quem some. Também prendem, mas contra a vontade. A ideia é a pessoa voltar porque quer.
 
-## 8. Como foi trabalhar com uma IA
+## Passo 7: Deixe bonito, na ordem certa
 
-O João disse que o jogo era também um jeito de "aprender a trabalhar com você e ver o que você faz bem ou não". O balanço, com sinceridade:
+O visual faz alguém dar a primeira chance. A nossa primeira tentativa foi realista, escura e feia. O que destravou foi parar de programar e desenhar:
 
-**O que funcionou bem**
+![Do "ta muito feio" ao "esse sim", em três mensagens](img/conversa-desenho.jpg)
 
-- Transformar uma ideia solta em algo jogável no mesmo dia.
-- Fazer várias coisas ao mesmo tempo: enquanto o mapa era montado, a trilha era composta e o vídeo, filmado.
-- Medir e caçar defeitos, repetindo partidas simuladas sem cansar.
-- Criar referências: desenhos, mapas, fichas de personagem.
+**Primeiro, o alvo.** Um desenho custa segundos, e um modelo 3D custa minutos ou horas. Erre no desenho. Depois, compare toda versão com ele.
 
-**O que funcionou mal**
+![À esquerda, o jogo; à direita, o desenho que servia de alvo](img/jogo-e-desenho.jpg)
 
-- **Gosto.** A IA entregou várias versões feias achando que estavam boas. Quem reconhecia o bonito era o João.
-- **Animação.** O Papai Noel correu com um braço travado no alto, e foi preciso o João apontar mais de uma vez.
-- **Sentir o jogo.** Ela não segura o celular nem escuta a música. A trilha foi conferida por medição, e o ajuste fino de ritmo e controle veio sempre de quem jogou.
-- **Certeza demais.** O caso do 3D Builds não foi o único palpite que o teste derrubou.
+**Prompt (real, encurtado e com espaços para o seu jogo):**
 
-**Como pedir para render mais**
+```text
+In-game screenshot mock-up, wide third-person view from behind the hero,
+no interface, no text. [your hero] stands in a meadow. Ahead, three goblins
+sneak out from behind a rock. World: [your world]. Late golden light with
+long soft shadows, clear depth: dark framed foreground, bright middle,
+soft blue distance.
+```
 
-- Diga o que sentiu, com um print. Um círculo em volta do defeito vale mais que um parágrafo.
-- Rejeite sem rodeios. "Ainda ruim" com um motivo curto ajudou mais do que elogio educado.
-- Peça alternativas e escolha. É mais fácil apontar a melhor de três do que descrever a ideal.
-- Pergunte a opinião, e peça o porquê.
-- Mande testar o que ela descartou.
+**Depois, uma imagem por peça.** É dela que sai o 3D.
 
-## 9. O que ainda não sabemos
+**Prompt (real, encurtado):**
 
-- **Se prende mesmo.** Só vale quando outras pessoas jogarem. O teste mais barato é mandar o link para cinco amigos, sem explicar nada, e ver onde travam e se abrem de novo no dia seguinte.
-- **Se a dificuldade está justa.** Robôs jogaram muitas partidas, mas robô não se irrita nem desiste. O dano na fábrica cresce muito a partir da onda 14, e não sabemos como uma pessoa se sai ali.
-- **Como roda em outros celulares.** O jogo foi testado de verdade no iPhone e no iPad do João. O resto foi simulado.
-- **Se os números da Oficina estão certos.** Preços e recompensas foram definidos no bom senso.
+```text
+Redraw exactly this character from the sheet, same design, colours, costume
+and vinyl-toy finish, as a single full-body image for 3D modelling: neutral
+standing A-pose, facing the viewer straight on, both arms held away from the
+body at 40 degrees with open relaxed hands. No ground, no shadow, no text,
+transparent background.
+```
 
-Se você jogar, é disso que mais precisamos: o que sentiu, em que momento, e se deu vontade de tentar outra vez.
+**Por fim, o 3D.** Fizemos a mesma lanterna em vários geradores e pusemos todas no mesmo lugar do jogo, na mesma luz:
+
+![A mesma lanterna, em várias versões, dentro do jogo](img/lanterna-geradores.jpg)
+
+![O João prefere o Mac e, 37 minutos depois, aprova o Tripo e o Meshy](img/conversa-mac.jpg)
+
+Ficamos com o Tripo, pelo fal.ai: US$ 0,40 e um minuto e meio por peça. Geramos 16 e usamos 13. As outras três perderam para as que já estavam no jogo e ficaram de fora, mesmo pagas.
+
+![Peças de Natal feitas no Tripo](img/tripo-dez-pecas.jpg)
+
+**Prompt (adaptado):**
+
+```text
+Transforme esta imagem em 3D em [3 geradores]. Coloque todas as versões no
+mesmo lugar do jogo, com a mesma luz e a mesma câmera, ao lado do desenho
+e da peça atual. Me mostre numa imagem só, com preço e peso de cada uma.
+A peça nova só entra se ganhar da atual.
+```
+
+O passo a passo, com comandos e custos, está no [guia do fal.ai](GUIA-FAL.md).
+
+## Passo 8: Jogue, sinta e peça
+
+A IA não segura o celular nem sente o ritmo. Isso é com você. Estes dois pedidos são nossos, e só um deles diz onde procurar:
+
+- **Pedido fraco:** "Bem ruim e distorcido."
+- **Pedido forte:** "as vezes ela dá um flash tudo azul", "A tela toda , super rápido", "Andando e atirando ao mesmo tempo".
+
+Com o segundo, a causa apareceu: o jogo baixava a qualidade para não travar, e a troca apagava a tela por um instante.
+
+O que mais rendeu para nós:
+
+- **Mande print.** Um círculo no defeito vale mais que um parágrafo.
+- **Peça três opções e escolha.** É mais fácil do que descrever a ideal.
+- **Mande testar o que a IA descartou.** O Claude disse que uma ferramenta ajudaria pouco. O João insistiu, e ela ganhou do nosso código.
+- **Peça para medir.** Numa noite o pedido foi "quero acordar com um jogo bem melhor". A medição achou que 68% dos dardos atravessavam troncos finos. Ninguém tinha reclamado disso.
+
+**Prompt (adaptado):**
+
+```text
+[Print com um círculo no problema]
+Quando eu [ação], acontece [o que você vê], [onde na tela] e [por quanto
+tempo]. Eu esperava [o que deveria acontecer].
+Ache a causa antes de mexer. Mude uma coisa por vez e me mostre antes,
+depois e o alvo, lado a lado.
+```
 
 ---
 
-**Quer ir além?**
+## Agora é com você
 
-- [Jogar](https://claude.ai/artifact/16vvuGd39mHsvM7aJTyYjE)
-- [Como cada modelo é feito, do desenho ao jogo](MODELOS.md)
-- [Como gerar peças 3D com o fal.ai](GUIA-FAL.md)
-- [Os prompts e os pedidos, do jeito que foram escritos](PROMPTS.md)
+O Sarabatana acabou de sair, feito para você voltar. Jogue uma partida, tente o desafio do dia e mande o cartão para alguém.
+
+- **[Jogar o Sarabatana](https://claude.ai/artifact/16vvuGd39mHsvM7aJTyYjE)**
+- **[Repositório com tudo](https://github.com/joaovitor2763/sarabatana-public)**: código, modelos 3D, desenhos, música e vídeos
+- [Todos os prompts e pedidos, sem retoque](PROMPTS.md)
+- [Guia do fal.ai](GUIA-FAL.md) e [como cada modelo é feito](MODELOS.md)
+
+Se fizer o seu, pergunte cedo: o jogador volta?
