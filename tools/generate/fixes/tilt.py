@@ -1,0 +1,3 @@
+# tilt.py in out degrees lowpercentile : lean the model back (+) round x and put that percentile of its height at y=0
+import sys,numpy as np,glbio
+m=glbio.load(sys.argv[1]); a=-np.radians(float(sys.argv[3])); R=np.array([[1,0,0],[0,np.cos(a),-np.sin(a)],[0,np.sin(a),np.cos(a)]]); v=m['v']@R.T; m['n']=(m['n']@R.T).astype('f4'); p=v[np.unique(m['f'])]; lo,hi=p.min(0),p.max(0); y=np.percentile(p[:,1],float(sys.argv[4])); print('lowest tip under ground',(y-lo[1]).round(3),'height',(hi[1]-y).round(3)); r=p[p[:,1]<y+.06]; print('foot z',np.percentile(r[:,2],[2,50,98]).round(3)); v-=[(lo[0]+hi[0])/2,y,(lo[2]+hi[2])/2]; m['v']=v.astype('f4'); glbio.save(m,sys.argv[2])

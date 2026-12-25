@@ -1,0 +1,48 @@
+--- a/js/gfx.js	2026-12-23 23:25:48
++++ b/js/gfx.js	2026-12-23 23:25:48
+@@ -136,6 +136,9 @@
+   /* what passes by lies in a small map around Paina (see Wake): b how far things are pressed down, r the ripple that runs outward from it */
+   const LEAFLIT = 'c+=base*vec3(1.05,1.,.50)*uSunCol*max(dot(-wn,uSunDir),0.)*sm*(1.-uNight)*.32;'; // the sun comes through a leaf from behind
+   const PUSH = `{vec2 su=(wPos.xz-uSim.xy)*uSim.z+.5;if(max(abs(su.x-.5),abs(su.y-.5))<.49){vec4 s0=texture2D(tSim,su);vec2 e=vec2(.0118,0.);vec2 gr=vec2(texture2D(tSim,su+e.xy).b-texture2D(tSim,su-e.xy).b,texture2D(tSim,su+e.yx).b-texture2D(tSim,su-e.yx).b);float gl=length(gr);wPos.xz-=gr/max(gl,.08)*min(gl*1.6,1.)*hgt*.75;wPos.y-=s0.b*hgt*.70;wPos.xz+=vec2(.8,.6)*s0.r*hgt*1.6;}}`;
++  /* a plant with a stem leans as one, from its foot: every point at the same height moves alike, so a flower never stretches. K: how far it leans, in radians. It trembles as it comes back up */
++  const LEAN1 = K => `\n#ifdef USE_INSTANCING\n{vec3 ft=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vec2 su=(ft.xz-uSim.xy)*uSim.z+.5;if(max(abs(su.x-.5),abs(su.y-.5))<.48){vec4 s0=texture2D(tSim,su);vec2 e=vec2(.0118,0.);vec2 gr=vec2(texture2D(tSim,su+e.xy).b-texture2D(tSim,su-e.xy).b,texture2D(tSim,su+e.yx).b-texture2D(tSim,su-e.yx).b);
++      float ha=fract(ft.x*7.13+ft.z*3.77)*6.283,b=clamp(max(s0.b,length(gr)*.8),0.,1.),an=${K}*b*b*(3.-2.*b)+.30*sin(uTime*9.+ha)*b*b*(1.-b)+s0.r*.5,h=max(wPos.y-ft.y,0.);vec2 d=normalize(vec2(cos(ha),sin(ha))*.05-gr);wPos.xz+=d*sin(an)*h;wPos.y-=(1.-cos(an))*h;}}\n#endif\n`;
+   /* painted stone from three sides, moss where the stone faces the sky. KK: pictures per metre */
+   const TRI = `uniform sampler2D tSto,tMos;vec3 tri(sampler2D t,vec3 p,vec3 n){vec3 a=pow(abs(n),vec3(3.));a/=a.x+a.y+a.z;return texture2D(t,p.zy).rgb*a.x+texture2D(t,p.xz).rgb*a.y+texture2D(t,p.xy).rgb*a.z;}vec3 gN;` + LOBES;
+   const ROCK = `{vec3 wn=inverseTransformDirection(normalize(vNormal),viewMatrix);float n=texture2D(tN,vWP.xz*KK+vWP.y*KK*.7).g;vec4 lb=lobes(vWP*KK*vec3(4.6,2.6,4.6)+n);wn=gN=normalize(wn+lb.xyz*1.1);
+@@ -204,13 +207,13 @@
+     shade: 'base*vec3(.60,.60,.64)+lum*vec3(.02,.04,.05)', wrap: '.45', warm: '.24', rim: '.30', spec: '.07', extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),4.)*.22+base*uNight*.08;' });
+   M.clay = toon({ vertexColors: true }, { key: 'clay1', felt: ['1.9', '.85', '1.'], frag: GLOWVC + '}', shade: 'base*vec3(.80,.70,.90)+lum*vec3(.03,.03,.07)', wrap: '.55', warm: '.24', rim: '.36', spec: '.05', extra: 'c+=base*uNight*.12;' });
+   /* thick smooth leaves that shine a little: the strap plants by the paths, the slim palm */
+-  M.strap = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'strap2', vary: VARIES.herb, leaf: 1, vPars: 'float hgt;', world: 'hgt=position.y;' + SWAY('.05') + PUSH,
++  M.strap = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'strap3b', vary: VARIES.herb, leaf: 1, vPars: 'float hgt;', world: 'hgt=position.y;' + SWAY('.05') + LEAN1('.80'),
+     shade: 'base*vec3(.60,.76,.62)+lum*vec3(.02,.06,.06)', wrap: '.62', warm: '.08', rim: '.20', spec: '.10', extra: LEAFLIT + 'c+=base*pow(max(dot(-vd,uSunDir),0.),3.)*.30;' });
+   M.palmS = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'palmS3', vary: VARIES.herb, leaf: 1, fPars: 'uniform vec3 uPlayer;', world: `float ph=wPos.x*.21+wPos.z*.17,sy=smoothstep(4.4,6.6,position.y)*(.2+length(position.xz)*.22);wPos.xyz+=vec3(sin(uTime*1.15+ph),sin(uTime*1.9+ph*2.+position.x)*.7,cos(uTime+ph))*.22*uWind*sy;`,
+     frag: `if(${DITHER}>min(smoothstep(.4,2.2,length(vWP-cameraPosition)),${CLEAR}))discard;`, shade: 'base*vec3(.60,.68,.62)+lum*vec3(.02,.05,.05)', wrap: '.58', warm: '.24', rim: '.28', spec: '.14', extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),4.)*.30+base*uNight*.08;' });
+   /* flowering plants: the same for their leaves; the flowers are coral, or violet or golden where the instance colour goes past 1.2 */
+   M.plants = far => toon({ map: far ? PROP.plants.low : PROP.plants.map }, { key: 'plants2' + (far ? 'f' : ''), vary: VARIES.plants, fPars: 'uniform vec3 uPlayer;',
+-    world: far ? '' : `float ph=wPos.x*.7+wPos.z*.6;wPos.xyz+=vec3(sin(uTime*1.7+ph),0.,cos(uTime*1.4+ph))*.07*uWind*position.y*position.y;float hgt=max(position.y,0.)*.75;` + PUSH,
++    world: far ? '' : `float ph=wPos.x*.7+wPos.z*.6;wPos.xyz+=vec3(sin(uTime*1.7+ph),0.,cos(uTime*1.4+ph))*.07*uWind*position.y*position.y;` + LEAN1('.55'),
+     frag: (far ? '' : `if(${DITHER}>min(smoothstep(.4,1.8,length(vWP-cameraPosition)),${CLEAR}))discard;`) + `{vec3 t=texture2D(map,vMapUv).rgb;float k=smoothstep(-.34,-.14,(t.g-t.r)/max(t.g,.02));vec3 f=t*1.35;vec3 tint=vec3(1.);\n#ifdef USE_COLOR\ntint=min(vColor,vec3(1.12));float red=smoothstep(.45,.62,1.-t.g/max(t.r,.02));f=mix(f,vColor.b>1.2?vec3(t.r*.80,t.g*1.1,t.r*1.12)*1.35:vColor.r>1.2?vec3(t.r,t.r*.62+t.g*.2,t.b*.5)*1.45:f,red);\n#endif\nfloat L=dot(t,vec3(.3,.6,.1));vec3 lf=mix(${lin('#2f7a3e')},${lin('#aace55')},smoothstep(.02,.30,L))*(.80+1.1*L);diffuseColor.rgb=mix(f,mix((t+vec3(.02,.09,.02)*dot(t,vec3(.4)))*vec3(1.45,1.85,1.6),lf,.62)*tint,k);}`,
+     shade: 'base*vec3(.78,.82,.68)+lum*vec3(.05,.08,.06)', wrap: '.58', warm: '.16', rim: '.28', spec: '.07', extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),4.)*.20;' });
+   [M.propRock, M.propRockFar] = [PROP.rock.map, PROP.rock.low].map(map => toon({ map }, { key: 'prock3', felt: ['1.7', '.55', '1.'], vary: VARIES.rock, frag: '{vec3 t=diffuseColor.rgb;float g=smoothstep(.0,.2,(t.g-t.b)/max(t.g,.02)-.5);float o=dot(t,vec3(.33));diffuseColor.rgb=mix(mix(mix(t,o*vec3(1.22,1.00,.92),.80)*1.72,t*vec3(.92,1.62,1.35),g*step(t.r,t.g*1.6)),t*1.25,smoothstep(1.9,2.6,t.r/max(t.g,.02)));}', shade: 'base*vec3(.82,.68,.74)+lum*vec3(.05,.04,.06)', wrap: '.55', warm: '.16', rim: '.26', spec: '.04' }));
+@@ -263,8 +266,8 @@
+   M.vmSoft = toon({ vertexColors: true }, { key: 'vmsoft', vm: 1, noShadow: 1, rim: '.4' });
+   M.vc = toon({ vertexColors: true }, { key: 'vc3', frag: GLOWVC + '}' });
+   M.toy = toon({ vertexColors: true }, { key: 'toy1', frag: GLOWVC + '}', shade: 'base*vec3(.92,.86,.82)+vec3(.010,.008,.010)', warm: '.16', spec: '.20' }); // what Paina carries keeps its own colours in the shade
+-  M.plant = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'plant4', vary: VARIES.herb, leaf: 1, vPars: 'float hgt;', world: 'hgt=position.y;' + SWAY('.10') + PUSH, frag: GLOWVC + '}', shade: 'base*vec3(.44,.52,.46)+lum*vec3(.03,.07,.05)' });
+-  M.petal = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'petal5', vary: VARIES.flower, leaf: 1, vPars: 'float hgt;', world: 'hgt=position.y;' + SWAY('.12') + PUSH, shade: 'base*vec3(.80,.68,.86)', wrap: '.55', spec: '.05', extra: LEAFLIT });
++  M.plant = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'plant5b', vary: VARIES.herb, leaf: 1, vPars: 'float hgt;', world: 'hgt=position.y;' + SWAY('.10') + LEAN1('1.00'), frag: GLOWVC + '}', shade: 'base*vec3(.44,.52,.46)+lum*vec3(.03,.07,.05)' });
++  M.petal = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'petal6b', vary: VARIES.flower, leaf: 1, vPars: 'float hgt;', world: 'hgt=position.y;' + SWAY('.12') + LEAN1('1.10'), shade: 'base*vec3(.80,.68,.86)', wrap: '.55', spec: '.05', extra: LEAFLIT });
+   /* what floats rides the swell and the ripples */
+   M.lily = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'lily1', leaf: 1, world: `{vec2 su=(wPos.xz-uSim.xy)*uSim.z+.5;float rp=max(abs(su.x-.5),abs(su.y-.5))<.49?texture2D(tSim,su).r:0.;wPos.y+=clamp(rp,-.6,.6)*.35+.025*sin(uTime*1.3+wPos.x*.8+wPos.z*.6);wPos.xz+=.05*sin(uTime*.5+instanceMatrix[3].xz);}`, shade: 'base*vec3(.56,.60,.72)+lum*vec3(.02,.05,.07)', wrap: '.4', warm: '.20', spec: '.12' });
+   M.wing = toon({ vertexColors: true, side: T.DoubleSide }, { key: 'wing4', leaf: 1, extra: 'c=mix(c,base*vec3(1.35,1.30,.60)*uSunCol,.62*step(dot(wn,vec3(0.,1.,0.)),0.));' });
+@@ -396,7 +399,7 @@
+       vertexShader: 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
+       fragmentShader: `varying vec2 vUv;uniform sampler2D t;uniform vec2 sh;uniform float dt;uniform vec4 st[16];uniform vec2 fo[16];uniform int n;void main(){vec2 u=vUv+sh;const float e=1./${n}.;vec4 s=texture2D(t,u);float av=(texture2D(t,u+vec2(e,0.)).r+texture2D(t,u-vec2(e,0.)).r+texture2D(t,u+vec2(0.,e)).r+texture2D(t,u-vec2(0.,e)).r)*.25;
+         float v=(s.g+(av-s.r)*.62-s.r*.012)*.982,h=(s.r+v)*.992,b=s.b*exp(-dt*(.45+1.1*(1.-s.b)));vec2 p=vUv-.5;
+-        for(int i=0;i<16;i++){if(i>=n)break;vec2 d=(p-st[i].xy)*${this.L}.;float r=length(d)/st[i].z,k=smoothstep(1.,.25,r);b=max(b,k*st[i].w);float g=r*r*4.;v-=(1.-g)*exp(-g)*fo[i].x;}
++        for(int i=0;i<16;i++){if(i>=n)break;vec2 d=(p-st[i].xy)*${this.L}.;float r=length(d)/st[i].z,k=smoothstep(1.,.25,r);b=max(b,mix(b,k*st[i].w,.22));float g=r*r*4.;v-=(1.-g)*exp(-g)*fo[i].x;}
+         float ed=smoothstep(.5,.46,max(abs(p.x),abs(p.y)));if(max(abs(u.x-.5),abs(u.y-.5))>.5){v=0.;h=0.;b=0.;}gl_FragColor=vec4(clamp(h,-1.,1.)*ed,clamp(v,-1.,1.)*ed,min(b,1.)*ed,1.);}` });
+   }
+   /* press(): something of radius r stands or passes at x, z. down: how flat it presses the grass, kick: the ripple it raises */

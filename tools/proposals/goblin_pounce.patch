@@ -1,0 +1,20 @@
+--- a/js/goblins.js	2026-12-24 00:00:46
++++ b/js/goblins.js	2026-12-24 00:00:46
+@@ -95,7 +95,7 @@
+     const rest = () => { this.pause = rnd(...Q.wait); this.dash = rnd(...Q.dash); this.mood = Math.random() * 3 | 0; this.spot = null; };
+     /* it picks a place around the beast, runs there, stops, looks, and picks another */
+     const prowl = (lo, hi, swing, sp) => {
+-      if (this.pause > 0) return; if (!this.spot) { if (Math.random() < .3) this.side *= -1; const a = Math.atan2(-dz, -dx) + this.side * rnd(...swing), r = rnd(lo, hi); this.spot = { x: P.pos.x + Math.cos(a) * r, z: P.pos.z + Math.sin(a) * r, t: 2.2 }; }
++      if (this.pause > 0) return; if (!this.spot) { if (Math.random() < .3) this.side *= -1; let top = -1e9; for (let i = 0; i < 4; i++) { const a = Math.atan2(-dz, -dx) + this.side * rnd(...swing), r = rnd(lo, hi), x = P.pos.x + Math.cos(a) * r, z = P.pos.z + Math.sin(a) * r; let v = 0; W.near(x, z, this.r + .4, () => { v -= 4; }); for (const o of gobs) if (o !== this && o.alive) { const q = o.spot || o.pos; v -= Math.max(0, 3 - Math.hypot(q.x - x, q.z - z)); } if (v > top) { top = v; this.spot = { x, z, t: 2.2 }; } } } // of four places, the one with most room
+       const o = this.spot, x = o.x - p.x, z = o.z - p.z, l = Math.hypot(x, z) || 1; o.t -= dt; if (l < .5 + this.r || o.t < 0) return rest(); go(x / l, z / l, Math.min(sp, .8 + l * 3.2));
+     };
+     this.pause = Math.max(0, (this.pause || 0) - dt);
+@@ -114,7 +114,7 @@
+         else if (T0 === 'ogre') { if (this.phase < 2 && this.hp < this.maxHp * (this.phase ? .33 : .66)) { this.phase++; this.set('call'); } else if (dist < 6.5 && this.cd <= 0) this.set('slam'); else if (dist > 11 && this.cd <= 0) this.set('hurl'); else if (dist > 3) toward(this.sp * run); }
+         break;
+       }
+-      case 'wind': { want = 0; const L = T0 === 'brute' ? .55 : .42; if (!this.said) { this.said = 1; Snd.at('snarl', p, this.size); } if (st > L) { this.said = 0; if (T0 === 'brute') { if (dist < 3.4) hurtPlayer(this.dmg, p, 7); FX.ring(p, 2.4, 0xe8c894, .3); Snd.at('thud', p); this.cd = 1.4; this.set('rest'); } else { const h = clamp(P.pos.y - p.y, -1, 2.6), tt = clamp(dist / 9.5, .28, .5); this.vel.set(dx * Math.min(dist / tt, 11), h / tt + 9 * tt, dz * Math.min(dist / tt, 11)); this.air = true; this.bit = false; this.set('leap'); } } break; }
++      case 'wind': { want = 0; if (st < .2) { this.cx = P.pos.x; this.cz = P.pos.z; } const L = T0 === 'brute' ? .55 : .42; if (!this.said) { this.said = 1; Snd.at('snarl', p, this.size); } if (st > L) { this.said = 0; if (T0 === 'brute') { if (dist < 3.4) hurtPlayer(this.dmg, p, 7); FX.ring(p, 2.4, 0xe8c894, .3); Snd.at('thud', p); this.cd = 1.4; this.set('rest'); } else { const h = clamp(P.pos.y - p.y, -1, 2.6), ex = this.cx - p.x, ez = this.cz - p.z, e = Math.hypot(ex, ez) || .01, tt = clamp(e / 9.5, .28, .5), ev = Math.min(e / tt, 11) / e; this.vel.set(ex * ev, h / tt + 9 * tt, ez * ev); /* it jumps at the spot it aimed for, so a running beast slips by */ this.air = true; this.bit = false; this.set('leap'); } } break; }
+       case 'leap': if (!this.bit && dist < .85 + this.r && Math.abs(p.y - P.pos.y - .5) < 1.5) { this.bit = true; hurtPlayer(this.dmg, p, 3); this.vel.x *= -.35; this.vel.z *= -.35; } if (!this.air && st > .1) { this.cd = rnd(1.1, 2.4); this.set(!this.bit && Math.random() < .55 ? 'sprawl' : 'rest'); } break;
+       case 'sprawl': if (st < .4 && Math.random() < dt * 30) FX.puff(_a.copy(p), 0x9a8a5c, 1, .7); face = this.yaw; if (st > 1.15) this.set('seek'); break; // it missed and slides on its belly
+       case 'rest': if (T0 === 'scamp') go(-dx * .8 - dz * this.side, -dz * .8 + dx * this.side, this.sp * .55); if (st > (T0 === 'ogre' ? 1.1 : .7)) this.set('seek'); break;

@@ -1,0 +1,59 @@
+# Sarabatana
+
+**[Jogar agora](https://claude.ai/artifact/16vvuGd39mHsvM7aJTyYjE)**, no celular ou no computador, em português ou inglês.
+
+![Paina defendendo a fábrica do Papai Noel](docs/img/heroi.jpg)
+
+Você é a Paina, uma bichinha branca e fofa com uma sarabatana e bons pulmões. Os goblins querem a fábrica de brinquedos do Papai Noel. Segure o quanto conseguir.
+
+![Menu, partida, escolha de presente e Oficina](docs/img/telas.jpg)
+
+## Como criamos um jogo que as pessoas querem jogar
+
+O jogo foi feito em menos de três dias, por uma pessoa conversando com uma inteligência artificial. **[Leia a história completa](docs/COMO-CRIAMOS.md)**: o que saiu feio, o que mudou depois de cada partida, como escolhemos as ferramentas de 3D, o que faz alguém querer voltar e o que ainda não sabemos.
+
+Para refazer ou criar peças:
+
+- **[Como cada modelo é feito](docs/MODELOS.md)**, do desenho até o jogo.
+- **[Como gerar peças 3D com o fal.ai](docs/GUIA-FAL.md)**, passo a passo, com comparação de geradores e custos.
+
+## Rodar no seu computador
+
+Não há etapa de compilação, mas o jogo precisa de um servidor local. Abrir o arquivo direto não funciona.
+
+```
+python3 -m http.server 8000
+```
+
+- Edição de Natal: http://localhost:8000/natal.html
+- Jogo de todo dia, na floresta: http://localhost:8000 (em inglês)
+
+O three.js vem da internet, então é preciso estar conectado.
+
+O repositório tem cerca de 800 MB, quase tudo modelos e desenhos. Para baixar só o jogo e os guias, uns 80 MB:
+
+```
+git clone --filter=blob:none --sparse https://github.com/joaovitor2763/sarabatana-public
+cd sarabatana-public && git sparse-checkout set a js docs
+```
+
+## Onde está cada coisa
+
+| Pasta | O que tem |
+|---|---|
+| `index.html`, `natal.html` | O jogo de todo dia e a edição de Natal. `natal.html` é gerado por `tools/natal/page.py` |
+| `js/` | O código. `game.js` é o centro; `world.js`, o mapa; `goblins.js` e `paina.js`, os personagens; `physics.js`, as batidas |
+| `a/` | O que o jogo carrega: modelos, texturas, telas, músicas e fontes |
+| `docs/` | A história e os guias |
+| `tools/refs` | Os desenhos que servem de alvo |
+| `tools/models3d` | Os modelos em GLB |
+| `tools/` | Os scripts de desenho, 3D, música, vídeo e testes |
+
+Os módulos da edição de Natal estão listados no [guia dos modelos](docs/MODELOS.md#a-versão-de-natal). Os comentários do código estão em inglês.
+
+## Créditos
+
+- [three.js](https://threejs.org), licença MIT.
+- Fontes Bagel Fat One e Nunito, SIL Open Font License ([texto](a/OFL.txt)).
+- A trilha foi composta para o jogo e tocada com os instrumentos do MuseScore General (MIT) e do VSCO 2 Community Edition (CC0). Detalhes em [js/credits.txt](js/credits.txt).
+- Desenhos, modelos, código e texto foram feitos com IA: Claude, um modelo de imagem da OpenAI, Pixal3D e Tripo.

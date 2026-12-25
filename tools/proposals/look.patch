@@ -1,0 +1,57 @@
+diff --git a/js/gfx.js b/js/gfx.js
+index e6e3345..3f94a40 100644
+--- a/js/gfx.js
++++ b/js/gfx.js
+@@ -28,7 +28,7 @@ const LOBES = `vec4 lobes(vec3 p){vec3 b=floor(p-.5),g=vec3(0.);float s=0.,m1=9.
+   vec3 d=p-c-.5-(h-.5)*.66;float q=dot(d,d),w=exp(-7.*q);g+=d*w;s+=w;if(q<m1){m2=m1;m1=q;}else if(q<m2)m2=q;}return vec4(g/max(s,1e-5),smoothstep(-.02,.13,sqrt(m2)-sqrt(m1)));}\n`;
+ const LEAN = 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);';
+ const RIM = `const vec3 RIM=${lin('#8f7bff')};\n`;
+-const MEADOW = `vec3 meadow(vec2 w){float a=texture2D(tN,w*.0095).g,b=texture2D(tN,w*.037+.3).g;vec3 c=mix(${lin('#62923a')},${lin('#97ad42')},smoothstep(.36,.62,a));return mix(c,${lin('#4f8b40')},smoothstep(.50,.72,b)*.65)*vec3(.98,1.12,.95);}
++const MEADOW = `vec3 meadow(vec2 w){float a=texture2D(tN,w*.0095).g,b=texture2D(tN,w*.037+.3).g;vec3 c=mix(${lin('#62923a')},${lin('#97ad42')},smoothstep(.36,.62,a));return mix(c,${lin('#4f8b40')},smoothstep(.50,.72,b)*.65)*vec3(1.00,1.10,2.05);}
+ vec3 petals(vec2 w){return mix(${lin('#ff9dbd')},${lin('#ffd0de')},smoothstep(.35,.65,texture2D(tN,w*.09).g));}`;
+ /* Soft clay under a warm sun. Light rolls slowly round the form; where it runs out the colour turns warmer, then sinks into a
+    shadow that keeps its hue (o.shade). A violet light from behind draws the outline, and a broad dim highlight gives the skin.
+@@ -164,7 +164,7 @@ function makeMaterials() {
+       float a=r.x*6.283,ca=cos(a),sa=sin(a);vec3 p=position;mat2 ro=mat2(ca,sa,-sa,ca);p.xz=ro*p.xz;{vec2 rt=normalize(vec2(viewMatrix[0][0],viewMatrix[2][0])+1e-4);p.xz+=rt*(dot(ro*normal.xz,rt)<0.?-1.:1.)*(uv.x*2.-1.)*.014;}float gu=texture2D(tN,w*.016-vec2(uTime*.040,uTime*.022)).g;gu=smoothstep(.38,.66,gu);
+       hgt=p.y*k;float bend=hgt*hgt*(.12+.42*gu)*uWind;p.xz*=min(mix(.70,1.,k/nr),1.15)*nr;transformed=vec3(w.x+p.x+bend*.85,H.r+hgt-bend*.32-.03,w.y+p.z+bend*.5);transformed.xz+=vec2(.8,.6)*hgt*hgt*.22*cl;transformed.xz+=vec2(sin(uTime*3.+w.x*2.+r.x*6.),cos(uTime*2.6+w.y*2.))*.05*hgt;vT=uv.y*step(.05,k);vX=uv.x*2.-1.;vGu=gu;vK=smoothstep(.2,.7,k);vS=H.a;vR=r.x;vW=w;if(k<.04)transformed.y-=5.;}`,
+     world: PUSH, fPars: 'varying float vCl,vT,vGu,vK,vX,vS,vR;varying vec2 vW;' + MEADOW,
+-    frag: `{vec3 c=meadow(vW);float gx=clamp(vX,-1.,1.),t=vT;vec3 tip=mix(c*1.25,${lin('#d6e45e')},.62);c=mix(c*vec3(.50,.62,.52),c*1.06,smoothstep(0.,.45,t));c=mix(c,tip,smoothstep(.35,1.,t)*(.55+.35*vGu));c*=mix(.86,1.12,smoothstep(-.25,.25,gx));c*=1.-.16*exp(-gx*gx*60.)*smoothstep(1.,.5,t);c=mix(c,${lin('#eaf08a')},smoothstep(.62,1.,gx)*smoothstep(.15,.6,t)*.45);c*=mix(vec3(1.),vec3(.60,.62,.55),vS);c*=mix(vec3(.84,.94,.92),vec3(1.12,1.05,.92),vR);diffuseColor.rgb=c;}`, shade: `mix(${GRASS_SH},${lin('#aac85e')},vT*vT*.5)`, rim: '.0', spec: '.0', warm: '.12', wrap: '.15',
++    frag: `{vec3 c=meadow(vW);float gx=clamp(vX,-1.,1.),t=vT;vec3 tip=mix(c*1.25,${lin('#d2e272')},.62);c=mix(c*vec3(.60,.74,.70),c*1.08,smoothstep(0.,.42,t));c=mix(c,tip,smoothstep(.35,1.,t)*(.55+.35*vGu));c*=mix(.86,1.12,smoothstep(-.25,.25,gx));c*=1.-.16*exp(-gx*gx*60.)*smoothstep(1.,.5,t);c=mix(c,${lin('#eaf08a')},smoothstep(.62,1.,gx)*smoothstep(.15,.6,t)*.45);c*=mix(vec3(1.),vec3(.60,.62,.55),vS);c*=mix(vec3(.84,.94,.92),vec3(1.12,1.05,.92),vR);diffuseColor.rgb=c;}`, shade: `mix(${GRASS_SH},${lin('#aac85e')},vT*vT*.5)`, rim: '.0', spec: '.0', warm: '.12', wrap: '.15',
+     extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),3.)*vT*.30*band;'
+   });
+   /* the lawn between the tufts: small round leaflets, close together, only near the camera */
+@@ -177,7 +177,7 @@ function makeMaterials() {
+       float a=r.y*6.283,ca=cos(a),sa=sin(a);vec3 p=position*k;p.xz=mat2(ca,sa,-sa,ca)*p.xz;float gu=smoothstep(.38,.66,texture2D(tN,w*.016-vec2(uTime*.040,uTime*.022)).g);
+       hgt=p.y;transformed=vec3(w.x+p.x+hgt*.22*gu,H.r+hgt-.012,w.y+p.z+hgt*.14*gu);vT=uv.y;vX=uv.x*2.-1.;vE=e;vS=H.a;vR=r.x;vW=w;if(k<.05)transformed.y-=5.;}`,
+     world: PUSH, fPars: 'varying float vT,vX,vS,vR,vE;varying vec2 vW;' + MEADOW,
+-    frag: `{vec3 c=meadow(vW),g0=c;c=mix(c*vec3(.70,.80,.68),c,smoothstep(0.,.45,vT));c=mix(c,mix(g0*1.22,${lin('#d6e25a')},.50),smoothstep(.4,1.,vT)*.8);c*=mix(.90,1.08,smoothstep(-.3,.3,vX));c*=mix(vec3(1.),vec3(.60,.62,.55),vS);c*=mix(vec3(.86,.94,.94),vec3(1.10,1.05,.94),vR);diffuseColor.rgb=mix(g0,c,smoothstep(0.,.5,vE));}`, shade: `mix(${GRASS_SH},${lin('#aac85e')},vT*vT*.4)`, rim: '.0', spec: '.0', warm: '.12', wrap: '.15',
++    frag: `{vec3 c=meadow(vW),g0=c;c=mix(c*vec3(.80,.92,.88),c*1.04,smoothstep(0.,.40,vT));c=mix(c,mix(g0*1.22,${lin('#d2e078')},.50),smoothstep(.4,1.,vT)*.8);c*=mix(.90,1.08,smoothstep(-.3,.3,vX));c*=mix(vec3(1.),vec3(.60,.62,.55),vS);c*=mix(vec3(.86,.94,.94),vec3(1.10,1.05,.94),vR);diffuseColor.rgb=mix(g0,c,smoothstep(0.,.5,vE));}`, shade: `mix(${GRASS_SH},${lin('#aac85e')},vT*vT*.4)`, rim: '.0', spec: '.0', warm: '.12', wrap: '.15',
+     extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),3.)*vT*.22*band;'
+   });
+   /* blossom: heaps of soft lobes, a little light coming through where the sun stands behind them */
+@@ -189,8 +189,8 @@ function makeMaterials() {
+   /* a painted tree: the pink of its blossom takes the colour of the grove, everything else keeps its own */
+   M.blossomTree = far => toon({ map: far ? PROP.paineira.low : PROP.paineira.map }, { key: 'ptree2' + (far ? 'f' : ''), vary: VARIES.kapok, felt: ['4.2', '.62'], fPars: 'uniform vec3 uPlayer;',
+     world: far ? '' : `float ph=wPos.x*.13+wPos.z*.11;wPos.xyz+=vec3(sin(uTime*.9+ph),sin(uTime*1.3+ph*2.)*.6,cos(uTime*.8+ph))*.10*uWind*smoothstep(.45,.8,position.y);`,
+-    frag: (far ? '' : `if(${DITHER}>min(smoothstep(.4,2.2,length(vWP-cameraPosition)),${CLEAR}))discard;`) + `{vec3 t=texture2D(map,vMapUv).rgb;float k=smoothstep(.40,.58,(t.r-t.g)/max(t.r,.02))*smoothstep(.0,.05,t.b-t.g);\n#ifdef USE_COLOR\ndiffuseColor.rgb=mix(t*mix(vec3(1.36,1.38,1.95),vec3(1.),smoothstep(.10,.40,t.g)),vColor*mix(vec3(1.),vColor,.36)*(.42+.62*dot(t,vec3(.45,.35,.75))/.62),k);\n#endif\n}`,
+-    shade: 'base*vec3(.66,.47,.56)+lum*vec3(.02,.03,.06)', wrap: '.55', warm: '.26', rim: '.34', spec: '.07', extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),4.)*.18+base*uNight*.10;' });
++    frag: (far ? '' : `if(${DITHER}>min(smoothstep(.4,2.2,length(vWP-cameraPosition)),${CLEAR}))discard;`) + `{vec3 t=texture2D(map,vMapUv).rgb;float k=smoothstep(.40,.58,(t.r-t.g)/max(t.r,.02))*smoothstep(.0,.05,t.b-t.g);\n#ifdef USE_COLOR\ndiffuseColor.rgb=mix(t*mix(vec3(1.36,1.38,1.95),vec3(1.),smoothstep(.10,.40,t.g)),vColor*mix(vec3(1.),vColor,.62)*mix(vec3(1.),vec3(1.,.86,1.16),step(vColor.g,vColor.r*.86))*(.36+.70*dot(t,vec3(.45,.35,.75))/.62),k);\n#endif\n}`,
++    shade: 'base*vec3(.62,.40,.60)+lum*vec3(.02,.02,.06)', wrap: '.42', warm: '.36', rim: '.34', spec: '.07', extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),4.)*.18+base*uNight*.10;' });
+   /* the common tree: its leaves lean toward the colour of the instance, bark, paint and flowers keep their own */
+   M.leafTree = far => toon({ map: far ? PROP.tree.low : PROP.tree.map }, { key: 'ltree2' + (far ? 'f' : ''), vary: VARIES.tree, felt: ['2.6', '.50'], fPars: 'uniform vec3 uPlayer;',
+     world: far ? '' : `float ph=wPos.x*.13+wPos.z*.11;wPos.xyz+=vec3(sin(uTime*1.1+ph),sin(uTime*1.5+ph*2.)*.5,cos(uTime+ph))*.09*uWind*smoothstep(.5,.85,position.y);`,
+diff --git a/js/game.js b/js/game.js
+index 64fad4c..99556e6 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -9,8 +9,8 @@ let PK, ST; // gifts taken, run statistics
+ 
+ /* ---------- light and weather, by wave ---------- */
+ const PHASES = { // fog far and near, glow toward the sun, sky top and middle, cloud light and shade, light and shadow tint, az: where the sun stands seen from the overlook
+-  gold: { fog: 0xc4c4ee, fn: 0xdcc2ea, fs: 0xffdc9c, top: 0x3478dc, mid: 0x86bcf4, cloud: 0xfff0dc, csh: 0xb6a8e6, sun: [1.36, 1.05, .68], sh: [.86, .76, .90], az: 2.25, el: .54, D: .0080, night: 0, ex: 1, glow: .12 },
+-  green: { fog: 0xc2d4f2, fn: 0xdcdcf4, fs: 0xfff0c4, top: 0x2f80e0, mid: 0x86c8f6, cloud: 0xfffaf0, csh: 0xb0bcee, sun: [1.24, 1.05, .76], sh: [.92, .85, .92], az: 1.8, el: .86, D: .0076, night: 0, ex: 1, glow: .15 },
++  gold: { fog: 0xb2aeea, fn: 0xb996dc, fs: 0xffdc9c, top: 0x3478dc, mid: 0x86bcf4, cloud: 0xfff0dc, csh: 0xb6a8e6, sun: [1.46, 1.06, .62], sh: [.68, .58, .84], az: 2.25, el: .54, D: .0052, night: 0, ex: 1, glow: .12 },
++  green: { fog: 0xaebfee, fn: 0xaaa6e6, fs: 0xfff0c4, top: 0x2f80e0, mid: 0x86c8f6, cloud: 0xfffaf0, csh: 0xb0bcee, sun: [1.36, 1.08, .70], sh: [.74, .66, .84], az: 1.8, el: .74, D: .0048, night: 0, ex: 1, glow: .15 },
+   dusk: { fog: 0xdb9acb, fn: 0xf0a8c4, fs: 0xffb04a, top: 0x8468cc, mid: 0xff9f98, cloud: 0xffb8a4, csh: 0xb878c4, sun: [1.26, .72, .50], sh: [.84, .64, .80], az: .42, el: .46, D: .0066, night: .25, ex: 1, glow: .5 },
+   night: { fog: 0x343a94, fn: 0x3b3488, fs: 0x8fb4ff, top: 0x15175c, mid: 0x413a9e, cloud: 0x5f5fb8, csh: 0x2c2670, sun: [.17, .25, .60], sh: [.10, .12, .38], az: -.45, el: .85, D: .0080, night: 1, ex: 1.06, glow: 1.5 },
+   dawn: { fog: 0xffdcc8, fn: 0xffc6da, fs: 0xfff3b0, top: 0x7f86e6, mid: 0xf0b0d6, cloud: 0xfff0e0, csh: 0xd0a4dc, sun: [1.24, .84, .74], sh: [.72, .64, .98], az: 1.1, el: .62, D: .0080, night: 0, ex: 1, glow: .25 }

@@ -1,0 +1,35 @@
+// node shot.js outPrefix WxH scenario[,scenario] [touch] [quality]
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');
+const ROOT=process.env.ROOT||path.join(__dirname,'../..'),[,,out,wh,scen,touch,qual='high']=process.argv,[w,h]=wh.split('x').map(Number);
+const mt={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.bin':'application/octet-stream','.png':'image/png','.jpg':'image/jpeg','.glb':'application/octet-stream'};
+const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
+(async()=>{const port=srv.address().port,b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:+(process.env.DPR||1),isMobile:touch==='1',hasTouch:touch==='1'}),p=await c.newPage();
+p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/font|ERR_|GPU stall/i.test(m.text()))console.log('['+m.type()+']',m.text().slice(0,1500))});p.on('pageerror',e=>console.log('PAGEERR',e.stack.slice(0,900)));
+await p.route(/three\.min\.js/,r=>r.fulfill({path:__dirname+'/vend/three.min.js',contentType:'text/javascript'}));await p.route(/fonts\.g/,r=>process.env.FONTS?r.continue():r.abort());
+await p.addInitScript(q=>{localStorage.setItem('sarabatana.qual2',JSON.stringify(q));let s=12345;const R=Math.random;window.__seed=n=>{s=n;Math.random=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}};window.__seed(7);
+ const raf=window.requestAnimationFrame.bind(window);window.__hold=true;window.requestAnimationFrame=f=>window.__hold?0:raf(f);},qual);
+const t0=Date.now();await p.goto(`http://localhost:${port}/`);await p.waitForFunction(()=>{try{return G1.mode==='menu'&&!document.getElementById('loading').classList.contains('on')}catch(e){return false}},null,{timeout:400000,polling:500});console.log('boot',Date.now()-t0);
+if(process.env.POSES)await p.evaluate(q=>{window.__poses=q},process.env.POSES);
+const cdp=await c.newCDPSession(p);const T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([id,x,y])=>({id,x,y}))});const ev=f=>p.evaluate(f);
+const at=async id=>{const r=await p.locator('#'+id).boundingBox();return[r.x+r.width/2,r.y+r.height/2]};
+await p.locator('#start').tap();await p.waitForFunction(()=>G1.mode==='play',null,{polling:300,timeout:60000});await ev(()=>{G1.queue=[];G1.prep=99;P.rage=100});
+const st=n=>p.evaluate(n=>{for(let i=0;i<n;i++)step(.033);return{pos:[+P.pos.x.toFixed(1),+P.pos.y.toFixed(1),+P.pos.z.toFixed(1)],yaw:+P.yaw.toFixed(2),mz:+I.mz.toFixed(2),run:I.run,draw:P.draw,shots:ST.shots,on:P.on,glide:P.glide,mode:G1.mode}},n);
+console.log('start',JSON.stringify(await st(2)));const sx=w*.2,sy=h*.75;
+await T('touchStart',[[1,sx,sy]]);await T('touchMove',[[1,sx,sy-75]]);console.log('stick',JSON.stringify(await st(20)));
+const f=await at('t-fire');await T('touchStart',[[1,sx,sy-75],[2,...f]]);await T('touchMove',[[1,sx,sy-75],[2,f[0]-60,f[1]]]);console.log('fire held + drag',JSON.stringify(await st(12)));await p.screenshot({path:out+'-touch.png'});
+await T('touchEnd',[[2,f[0]-60,f[1]]]);console.log('fire let go',JSON.stringify(await st(2)));
+const ju=await at('t-jump');await T('touchStart',[[1,sx,sy-75],[3,...ju]]);console.log('jump held',JSON.stringify(await st(18)));await T('touchEnd',[[3,...ju]]);
+await T('touchEnd',[]);console.log('all up',JSON.stringify(await st(30)));
+
+const tap=async(id,x,y,ms,drag)=>{await T('touchStart',[[1,sx,sy-75],[id,x,y]]);if(drag)await T('touchMove',[[1,sx,sy-75],[id,x+drag,y]]);await p.waitForTimeout(ms);const mid=await st(ms>150?8:0);if(ms>150&&!drag)await T('touchMove',[[1,sx,sy-75],[id,x+50,y]]);await T('touchEnd',[[id,ms>150&&!drag?x+50:x+(drag||0),y]]);return mid};
+await T('touchStart',[[1,sx,sy]]);await T('touchMove',[[1,sx,sy-75]]);
+await tap(11,w*.7,h*.4,40);console.log('TAP while running',JSON.stringify(await st(20)));
+console.log('HOLD mid',JSON.stringify(await tap(12,w*.7,h*.4,260)));console.log('HOLD let go',JSON.stringify(await st(12)));
+console.log('DRAG mid',JSON.stringify(await tap(13,w*.7,h*.4,260,60)));console.log('DRAG end',JSON.stringify(await st(12)));await T('touchEnd',[]);
+await ev(()=>{window.__l=[];for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])addEventListener(t,e=>__l.push([t,e.pointerId,e.clientX|0,e.target.id,I.dx|0,Object.keys(touches).join()]),false)});await T('touchStart',[[4,w*.7,h*.4]]);await T('touchMove',[[4,w*.7+80,h*.4]]);console.log('ev',JSON.stringify(await ev(()=>[__l,I.dx])));await T('touchEnd',[]);console.log('look',JSON.stringify(await st(1)));
+await p.locator('#t-roar').tap();console.log('roar',await ev(()=>P.roarT.toFixed(2)));await p.locator('#k-fire').tap();console.log('kind',await ev(()=>P.kind));
+await ev(()=>document.exitFullscreen&&document.fullscreenElement?document.exitFullscreen():0);await p.waitForTimeout(300);await cdp.send('Emulation.setDeviceMetricsOverride',{width:h,height:w,deviceScaleFactor:1,mobile:true});await p.waitForTimeout(200);console.log('rotated',await ev(()=>[camera.aspect.toFixed(2),renderer.domElement.width,renderer.domElement.height]));
+await p.locator('#t-pause').tap();console.log('pause',await ev(()=>G1.mode));await p.locator('#resume').tap();console.log('resume',await ev(()=>G1.mode));
+const over=await ev(()=>document.documentElement.scrollWidth>innerWidth);console.log('overflow',over);
+await b.close();srv.close()})().catch(e=>{console.log(e);process.exit(1)});

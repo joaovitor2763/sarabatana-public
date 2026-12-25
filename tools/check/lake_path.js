@@ -1,0 +1,3 @@
+({t:async()=>{await play('mossy-heron-42');G1.queue=[];G1.prep=99;const cv=document.getElementById('view'),c=document.createElement('canvas');c.width=cv.width*2;c.height=cv.height*2;const x=c.getContext('2d');let i=0;const C=W.camps[0];
+const S=(f,o,g,hr)=>{const [a,b]=W.shore(f,o),[u,v]=W.shore(g,0);return[a,b,Math.atan2(-(u-a),-(v-b)),hr]};
+for(const [px,pz,yaw,hr] of [S(.32,0,.5,14.5),S(.62,0,.8,14.5),S(.80,0,1,16.5),[C.x*.8,C.z*.8,Math.atan2(-C.x,-C.z)+Math.PI+Math.PI,14.5]]){ENV.set(hr);P.pos.set(px,W.height(px,pz),pz);P.yaw=yaw;P.vel.set(0,0,0);for(let n=0;n<25;n++)step(.03);draw(.016);draw(.016);x.drawImage(cv,cv.width*(i%2),cv.height*(i>>1));i++}return c.toDataURL('image/jpeg',.92)}})

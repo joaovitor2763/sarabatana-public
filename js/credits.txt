@@ -1,0 +1,2 @@
+3D library: three.js (MIT). Fonts: Bagel Fat One and Nunito (SIL Open Font License). Characters, plants, sound, music and code were made for this game.
+The baião in the Christmas edition was written for this game and is played with sampled instruments from the MuseScore General SoundFont by S. Christian Collins (MIT), built on FluidR3 by Frank Wen and FluidR3Mono by Michael Cowgill (MIT), with ensemble strings from VSCO 2 Community Edition (CC0).

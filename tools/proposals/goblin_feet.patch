@@ -1,0 +1,81 @@
+--- a/js/goblins.js	2026-12-23 23:52:07
++++ b/js/goblins.js	2026-12-23 23:52:07
+@@ -38,7 +38,7 @@
+ }
+ 
+ const gobs = [];
+-const _a = V(), _b = V(), _d = V();
++const _a = V(), _b = V(), _d = V(), _im = new T.Matrix4(), _t1 = V(), _t2 = V(), _t3 = V(), _t4 = V(), _t5 = V(), _t6 = V(), _xx = V(1, 0, 0), _q1 = new T.Quaternion(), _q2 = new T.Quaternion(), _q3 = new T.Quaternion(), _q4 = new T.Quaternion();
+ /* what a goblin wears and the shade of its skin; the last number is how much of the painted cloth is dyed */
+ const GOBWEAR = [[1, 1, 1, 0], [.16, .50, .52, .9], [.95, .58, .12, .9], [.52, .26, .62, .9], [.36, .50, .16, .9], [.92, .44, .52, .85]].map(c => new T.Vector4(...c)), GOBSKIN = [[1, 1, 1], [1.02, 1.12, .72], [.86, .98, 1.16], [1.22, .98, .84], [.92, 1.08, .90]].map(c => new T.Vector3(...c));
+ class Gob {
+@@ -130,18 +130,19 @@
+     W.near(p.x, p.z, this.r + .2, o => { if (o.top <= p.y + .5) return; const ox = p.x - o.x, oz = p.z - o.z, d = Math.hypot(ox, oz) || .01, m = o.r + this.r * .8; if (d < m) { p.x = o.x + ox / d * m; p.z = o.z + oz / d * m; if ((ox * V1.x + oz * V1.z) < 0 && !o.thin) this.bump = true; } });
+     const gy = W.ground(p.x, p.z, p.y); if (this.air) { V1.y -= 18 * dt; p.y += V1.y * dt; if (p.y <= gy && V1.y < 0) { const hit = -V1.y; this.A.sq.v -= Math.min(6, hit * .55); this.A.hx.v -= hit * .5; if (hit > 5) for (let i = 0; i < 4; i++) FX.puff(_a.copy(p), 0xb9a878, 1, .9); p.y = gy; V1.y = 0; this.air = false; } } else if (gy < p.y - .7) { this.air = true; V1.y = 0; } else p.y = damp(p.y, gy, 18, dt);
+     if (W.on && W.on.pad && !this.air && this.type !== 'ogre') { V1.y = 11; this.air = true; W.on.pad.t = 0; Snd.at('boing', p); }
++    const go_ = Math.hypot(V1.x, V1.z); this.look = 0; if (face !== null && want && s !== 'charge' && go_ > .9 * this.size) { const to = Math.atan2(-V1.x, -V1.z), off = angDiff(to, face), k = lerp(1.1, .30, sat((go_ / this.size - .9) / 1.6)); if (Math.abs(off) > k) { this.look = face; face = to + Math.sign(off) * k; this.look = angDiff(face, this.look) * .75; } } // running, it goes where it looks; the head stays on the beast
+     if (face === null) face = Math.atan2(-V1.x, -V1.z); this.yaw += angDiff(this.yaw, face) * (1 - Math.exp(-9 * dt));
+     this.say -= dt; if (this.say < 0) { this.say = rnd(4, 11); if (dist < 30) Snd.at(Math.random() < .5 ? 'chatter' : 'giggle', p, this.size); }
+     this.anim(dt, Math.hypot(V1.x, V1.z), dist); this.mark = Math.max(0, this.mark - dt);
+   }
+   anim(dt, sp, dist) {
+     const s = this.state, st = this.st, g = this.g, A = this.A, G = GAIT[this.type], S = this.size, big = (this.t.tw || 1) > 1, B = this.b, t = this.age, inv = 1 / Math.max(dt, .004), fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
+-    this.ph += dt * (2.2 + sp * 2.3 / Math.sqrt(S)); const run = sat(sp / (3.4 * S)), w = sat(sp / 1.6) * (this.air || s === 'sprawl' ? 0 : 1);
+-    this.gp += dt * Math.PI * sp / (G.step * S * (1 + .95 * run)) * (1 + G.heavy * .5 * Math.cos(2 * this.gp)); // the feet move as fast as the ground passes under them
++    const fw = this.vel.x * fx + this.vel.z * fz, back = fw < -.35 * sp ? -1 : 1; this.ph += dt * (2.2 + sp * 2.3 / Math.sqrt(S)); const run = sat(sp / (3.4 * S)), w = sat(sp / 1.6) * (this.air || s === 'sprawl' ? 0 : 1);
++    if (this.fig) this.gp += dt * TAU * this.pace(dt, sp, run); else this.gp += back * dt * Math.PI * sp / (G.step * .8 * S * (1 + .75 * run)) * (1 + G.heavy * .5 * Math.cos(2 * this.gp)); // the feet move as fast as the ground passes under them, and backward when it backs off
+     const sw = Math.sin(this.gp) * w, step = Math.floor(this.gp / Math.PI + .5); if (step !== this.foot) { this.foot = step; if (G.heavy && w > .5) { A.sq.v -= G.heavy * 1.5; A.hx.v -= G.heavy * 1.2; FX.puff(_a.copy(this.pos), 0xb9a878, 1 + 2 * G.heavy, .5 * S); if (S > 2.5 && dist < 26) G1.shake = Math.max(G1.shake, .10 * sat(1.3 - dist / 22)); } else if (run > .75 && Math.random() < .35) FX.puff(_a.copy(this.pos), 0xb9a878, 1, .5); }
+     /* it leans into speeding up, sits back to brake, and tips into a bend */
+     const ax = (this.vel.x - this.lv.x) * inv, az = (this.vel.z - this.lv.z) * inv; this.lv.copy(this.vel); const af = clamp(ax * fx + az * fz, -26, 26), as = clamp(ax * -fz + az * fx, -26, 26), turn = clamp(angDiff(this.ly, this.yaw) * inv, -7, 7); this.ly = this.yaw; const free = this.air ? 0 : 1;
+-    const lx = A.lx.step(dt, (-af * .016 - G.lean * run) * free), lz = A.lz.step(dt, (-as * .011 + turn * run * .035) * free), tw = A.tw.step(dt, turn * .05);
++    const lx = A.lx.step(dt, (-af * .016 - G.lean * run * clamp(fw / (sp + .01), -.4, 1)) * free), lz = A.lz.step(dt, (-as * .011 + turn * run * .035) * free), tw = A.tw.step(dt, turn * .05);
+     let ra = 0, la = 0, rl = 0, ll = 0, bx = 0, bz = 0, by = 0, hx = 0, hy = 0, hz = 0, rz = .2, lz2 = -.2, sq = 0, gait = 1, down = 0, rise = 0, ty = 0;
+     switch (s) {
+       case 'emerge': { const k = sat(st / .75); rise = -1.1 * (1 - smooth(0, .42, st)) + .22 * Math.sin(Math.PI * sat((st - .26) / .44)); ra = la = 2.8 - 2 * smooth(.45, .75, st); rl = .5 * (1 - k); sq = st < .55 ? .06 : 0; break; }
+@@ -169,10 +170,10 @@
+     const arm = G.arm * gait, hop = lerp(Math.abs(Math.cos(this.gp)), Math.abs(Math.sin(this.gp)), run), kr = A.ra.step(dt, ra), kl = A.la.step(dt, la);
+     this.rA.rotation.set(kr - sw * arm, 0, rz); this.lA.rotation.set(kl + sw * arm, 0, lz2); this.rL.rotation.x = A.rl.step(dt, rl) + sw * .95; this.lL.rotation.x = A.ll.step(dt, ll) - sw * .95;
+     B.position.y = hop * G.bob * w * (1 + run) + Math.sin(t * 3) * .004 + A.by.step(dt, by); B.rotation.set(A.bx.step(dt, bx) + lx, tw + ty, bz + lz + Math.cos(this.gp) * G.roll * w * (1 - .4 * run));
+-    this.head.rotation.set(A.hx.step(dt, hx - lx * .7) + Math.sin(t * 2.1 + this.ph * .1) * .05 + (big ? .12 : 0), clamp(turn * .09, -.5, .5) + hy + Math.sin(t * .8 + this.side) * .25 * (dist > 8 && w < .3 ? 1 : 0), A.hz.step(dt, hz) - (lz + bz) * .5);
++    this.head.rotation.set(A.hx.step(dt, hx - lx * .7) + Math.sin(t * 2.1 + this.ph * .1) * .05 + (big ? .12 : 0), clamp(turn * .09, -.5, .5) + clamp(this.look || 0, -1.1, 1.1) + hy + Math.sin(t * .8 + this.side) * .25 * (dist > 8 && w < .3 ? 1 : 0), A.hz.step(dt, hz) - (lz + bz) * .5);
+     g.position.copy(this.pos); g.position.y += rise * S; const dn = A.dn = damp(A.dn || 0, down, 16, dt); g.rotation.set(-1.42 * dn, this.yaw, 0, 'YXZ'); g.position.y += .13 * S * dn; if (s === 'leap') { g.rotation.x = clamp(-this.vel.y * -.05 - .12, -.5, .4); }
+     const q = 1 + clamp(A.sq.step(dt, sq) + (this.air ? clamp(this.vel.y * .010, -.06, .09) : 0), -.34, .30), qq = 1 / Math.sqrt(q); g.scale.set(this.base.x * qq, this.base.y * q, this.base.z * qq);
+-    if (this.fig) this.figPose(w, sw, 0); else for (const q2 of [this.rL, this.lL]) q2.position.y = .27;
++    if (this.fig) { this.figPose(w, sw, 0); this.plant(dt, sp, run); } else for (const q2 of [this.rL, this.lL]) q2.position.y = .27;
+   }
+   gone(quiet) { // leaves the field without a body
+     this.state = 'dead'; this.remove = true; if (!quiet) return; }
+@@ -206,6 +207,33 @@
+       const ra = a.rotation.x, raise = sat(Math.abs(ra) / 2.4); F.hang('arm' + n, ra + hu * .6, 0, d * (.10 + br * .03) + a.rotation.z - d * .2, hang * (1 - raise * .5)); F.turn('fore' + n, elbow + raise * .35 + br * .05, 0, 0); F.turn('hand' + n, .15 + .2 * br * (1 - w), 0, 0);
+     });
+   }
++  /* Feet. A foot that touches the ground stays on that spot while the body passes over it; then it lifts and reaches for the place where the body will be.
++     So it steps backward and sideways as well as forward, and never slides. pace(): strides a second; plant(): knees and ankles that bring each foot to its spot */
++  pace(dt, sp, run) {
++    const F = this.fig, L = (F.legLen || (F.legLen = F.home.footR.length() + F.home.shinR.length())) * 1.14 * this.base.y, f = this.feet || (this.feet = { on: 0, L, duty: .6, hz: 0, v: V(), at: this.pos.clone(), s: [0, 1].map(() => ({ p: V(), a: V(), up: false, far: 0, lift: 0 })) });
++    const k = 1 - Math.exp(-14 * dt); f.v.x += ((this.pos.x - f.at.x) / Math.max(dt, .004) - f.v.x) * k; f.v.z += ((this.pos.z - f.at.z) / Math.max(dt, .004) - f.v.z) * k; f.at.copy(this.pos);
++    const v = f.v.length(); f.duty = lerp(.62, .34, run); f.hz = Math.min(3.9 / Math.sqrt(this.size), v * f.duty / (L * lerp(.80, 1.30, run))); const rest = v < .25 && (f.s[0].up || f.s[1].up || Math.max(f.s[0].far, f.s[1].far) > .30); // it does not stop with a foot in the air
++    return f.hz = Math.max(f.hz, rest ? 1.5 : 0);
++  }
++  plant(dt, sp, run) {
++    const F = this.fig, f = this.feet, g = this.g, s = this.state, L = f.L, H = F.home, free = this.air || s === 'leap' || s === 'sprawl' || s === 'aim' || s === 'emerge' || s === 'dig' || (G1.mode === 'over' && G1.overT > 3 + this.beat * 2 && sp < 1); f.on = damp(f.on, free ? 0 : 1, free ? 22 : 12, dt); if (free && f.on < .02) { f.on = 0; f.s[0].p.y = f.s[1].p.y = -999; return; }
++    g.updateMatrix(); const inv = _im.copy(g.matrix).invert(), cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), hq = F.B.hips.quaternion, hp = F.B.hips.position;
++    for (let i = 0; i < 2; i++) {
++      const n = i ? 'L' : 'R', q = f.s[i], hx = (H['leg' + n].x * 1.1 + H['shin' + n].x * .35) * 1.14 * g.scale.x, wx = this.pos.x + hx * cy, wz = this.pos.z - hx * sy; // where this foot stands when the goblin stands
++      let u = (this.gp - (i ? 0 : Math.PI)) / TAU + f.duty / 2; u -= Math.floor(u); const down = u < f.duty, st = f.duty / Math.max(f.hz, .4) / 2;
++      if (q.p.y < -900) { q.p.set(wx, 0, wz); q.a.copy(q.p); q.up = false; }
++      if (down) { if (q.up) { q.up = false; q.p.y = 0; } q.lift = 0; q.roll = f.hz > .3 ? smooth(.55, 1, u / f.duty) * lerp(.35, .95, run) * (f.v.x * -sy + f.v.z * -cy > -.2 ? 1 : 0) : 0; }
++      else { if (!q.up) { q.up = true; q.a.copy(q.p); } const k = (u - f.duty) / (1 - f.duty), e = k * k * (3 - 2 * k), left = (1 - k) * (1 - f.duty) / Math.max(f.hz, .4); q.p.x = lerp(q.a.x, wx + f.v.x * (left + st), e); q.p.z = lerp(q.a.z, wz + f.v.z * (left + st), e); q.lift = Math.sin(Math.PI * Math.pow(k, .85)) * L * lerp(.20, .42, run); q.roll = lerp(.35, .95, run) * (1 - smooth(0, .5, k)) - .30 * run * smooth(.6, 1, k); }
++      q.far = Math.hypot(q.p.x - wx, q.p.z - wz) / L; if (q.far > 1.9) { q.p.x = lerp(wx, q.p.x, 1.9 / q.far); q.p.z = lerp(wz, q.p.z, 1.9 / q.far); }
++      if (!q.up && q.far < 1.9 && q.gx === q.p.x && q.gz === q.p.z) ; else { q.gx = q.p.x; q.gz = q.p.z; q.gy = clamp(W.ground(q.p.x, q.p.z, this.pos.y + .3), this.pos.y - .35 * L, this.pos.y + .45 * L); }
++      /* the ankle: over the spot, raised when the foot rolls onto its toes */
++      const ank = F.rest.find(b => b.name === 'foot' + n).at.y, toe = ank * 1.15, tgt = _t1.set(q.p.x, q.gy + q.lift, q.p.z).applyMatrix4(inv).divideScalar(1.14); tgt.y += ank + toe * Math.sin(Math.max(0, q.roll)) * .8; tgt.z -= toe * (1 - Math.cos(q.roll)) * .8;
++      const hip = _t2.copy(H['leg' + n]).applyQuaternion(hq).add(hp), a = H['shin' + n].length(), b = H['foot' + n].length(), d = tgt.sub(hip), l = clamp(d.length(), Math.abs(a - b) + .02, (a + b) * .998); d.normalize();
++      const c = (a * a + l * l - b * b) / (2 * a * l), pole = _t3.set((i ? -1 : 1) * .22, 0, -1); pole.addScaledVector(d, -pole.dot(d)).normalize(); const th = _t4.copy(d).multiplyScalar(c).addScaledVector(pole, Math.sqrt(Math.max(0, 1 - c * c))), sh = _t5.copy(d).multiplyScalar(l).addScaledVector(th, -a).normalize();
++      const qt = _q1.setFromUnitVectors(_t6.copy(H['shin' + n]).normalize(), th), qs = _q2.setFromUnitVectors(_t6.copy(H['foot' + n]).normalize(), sh), qf = _q3.setFromAxisAngle(_xx, -q.roll), B = F.B;
++      B['foot' + n].quaternion.slerp(_q4.copy(qs).invert().multiply(qf), f.on); B['shin' + n].quaternion.slerp(_q4.copy(qt).invert().multiply(qs), f.on); B['leg' + n].quaternion.slerp(_q4.copy(hq).invert().multiply(qt), f.on);
++    }
++  }
+   free() { for (const d of this.stuck) d.parent && d.parent.remove(d); scene.remove(this.g); this.mat.dispose(); }
+ }
+ function attackers() { let n = 0; for (const g of gobs) if (g.state === 'wind' || g.state === 'leap') n++; return n; }

@@ -1,0 +1,74 @@
+diff --git a/js/gfx.js b/js/gfx.js
+index 9258b55..e6e3345 100644
+--- a/js/gfx.js
++++ b/js/gfx.js
+@@ -156,17 +156,30 @@ function makeMaterials() {
+     shade: `mix(base*vec3(.62,.48,.62)+lum*vec3(.03,.03,.07),${GRASS_SH},gK)`, norm: LEAN, rim: '.0', spec: '.0', warm: '.12', wrap: '.15' });
+   /* the meadow: one patch of grass that travels with the camera; each blade finds its place, height and colour on the graphics chip */
+   M.grass = toon({ side: T.DoubleSide }, {
+-    key: 'grass8', leaf: 1, uniforms: M.gU = { uGS: { value: .5 }, uGN: { value: 64 }, uGC: { value: V() } },
++    key: 'grass9p', leaf: 1, uniforms: M.gU = { uGS: { value: .5 }, uGN: { value: 64 }, uGC: { value: V() } },
+     vPars: 'attribute vec3 aG;varying float vCl,vT,vGu,vK,vX,vS,vR;varying vec2 vW;uniform sampler2D tH,tN;uniform vec3 uHM,uGC;uniform float uGS,uGN;float hgt;vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}',
+     vNorm: 'objectNormal=vec3(0.,1.,0.);',
+     vert: `{float span=uGN*uGS;vec2 c=(aG.xy+.5)*uGS;c+=floor((uGC.xz-c)/span+.5)*span;vec2 id=floor(c/uGS+.01),r=h2(id+17.);vec2 w=c+(r-.5)*uGS*1.5;vec4 H=texture2D(tH,w*uHM.x+uHM.y);
+-      float edge=smoothstep(span*.5,span*.36,length(w-uGC.xz));float patchy=(.62+.75*texture2D(tN,w*.03).g);float cl=smoothstep(.50,.58,texture2D(tN,w*.052+.21).g+(r.y-.5)*.05);patchy*=mix(.36,1.42*step(.30,fract(r.x*7.31+r.y*3.7)),cl);vCl=cl;float k=smoothstep(.25,.75,H.g)*edge*(.55+.85*r.y*r.y*r.y+.25*r.x)*patchy*mix(.06,1.,smoothstep(1.1,3.6,length(vec3(w.x,H.r+.2,w.y)-cameraPosition)));
+-      float a=r.x*6.283,ca=cos(a),sa=sin(a);vec3 p=position;mat2 ro=mat2(ca,sa,-sa,ca);p.xz=ro*p.xz;{vec2 rt=normalize(vec2(viewMatrix[0][0],viewMatrix[2][0])+1e-4);p.xz+=rt*(dot(ro*normal.xz,rt)<0.?-1.:1.)*(uv.x*2.-1.)*.018;}float gu=texture2D(tN,w*.016-vec2(uTime*.040,uTime*.022)).g;gu=smoothstep(.38,.66,gu);
+-      hgt=p.y*k;float bend=hgt*hgt*(.16+.62*gu)*uWind;p.xz*=mix(.62,1.,k)*mix(1.,1.2,cl);transformed=vec3(w.x+p.x+bend*.85,H.r+hgt-bend*.32-.03,w.y+p.z+bend*.5);transformed.xz+=vec2(.8,.6)*hgt*hgt*.48*cl;transformed.xz+=vec2(sin(uTime*3.+w.x*2.+r.x*6.),cos(uTime*2.6+w.y*2.))*.05*hgt;vT=uv.y*step(.05,k);vX=uv.x*2.-1.;vGu=gu;vK=smoothstep(.2,.7,k);vS=H.a;vR=r.x;vW=w;if(k<.04)transformed.y-=5.;}`,
++      float edge=smoothstep(span*.5,span*.36,length(w-uGC.xz));float patchy=(.62+.75*texture2D(tN,w*.03).g);float cl=smoothstep(.50,.58,texture2D(tN,w*.052+.21).g+(r.y-.5)*.05);patchy*=mix(.36,1.42*step(.30,fract(r.x*7.31+r.y*3.7)),cl);vCl=cl;float k=smoothstep(.25,.75,H.g)*edge*(.70+.55*r.y*r.y+.20*r.x)*patchy;float nr=mix(.06,1.,smoothstep(1.1,3.6,length(vec3(w.x,H.r+.2,w.y)-cameraPosition)));k*=nr;
++      float a=r.x*6.283,ca=cos(a),sa=sin(a);vec3 p=position;mat2 ro=mat2(ca,sa,-sa,ca);p.xz=ro*p.xz;{vec2 rt=normalize(vec2(viewMatrix[0][0],viewMatrix[2][0])+1e-4);p.xz+=rt*(dot(ro*normal.xz,rt)<0.?-1.:1.)*(uv.x*2.-1.)*.014;}float gu=texture2D(tN,w*.016-vec2(uTime*.040,uTime*.022)).g;gu=smoothstep(.38,.66,gu);
++      hgt=p.y*k;float bend=hgt*hgt*(.12+.42*gu)*uWind;p.xz*=min(mix(.70,1.,k/nr),1.15)*nr;transformed=vec3(w.x+p.x+bend*.85,H.r+hgt-bend*.32-.03,w.y+p.z+bend*.5);transformed.xz+=vec2(.8,.6)*hgt*hgt*.22*cl;transformed.xz+=vec2(sin(uTime*3.+w.x*2.+r.x*6.),cos(uTime*2.6+w.y*2.))*.05*hgt;vT=uv.y*step(.05,k);vX=uv.x*2.-1.;vGu=gu;vK=smoothstep(.2,.7,k);vS=H.a;vR=r.x;vW=w;if(k<.04)transformed.y-=5.;}`,
+     world: PUSH, fPars: 'varying float vCl,vT,vGu,vK,vX,vS,vR;varying vec2 vW;' + MEADOW,
+-    frag: `{vec3 c=meadow(vW);c=mix(c,${lin('#d3ea62')},vT*mix(vT,1.,.3)*(.18+.20*vCl+.26*vGu));float gx=clamp(vX,-1.,1.);c*=mix(mix(1.,mix(.84,.44,vCl),vK),1.20,smoothstep(0.,.9,vT))*(1.-.12*gx*gx)*mix(1.,mix(.86,1.14,smoothstep(-.5,.5,gx)),.6*smoothstep(.02,.3,vT))*mix(vec3(1.),vec3(.60,.62,.55),vS);c*=mix(vec3(.80,.90,.92),vec3(1.14,1.07,.92),vR);diffuseColor.rgb=c;}`, shade: `mix(${GRASS_SH},${lin('#aac85e')},vT*vT*.5)`, rim: '.0', spec: '.0', warm: '.12', wrap: '.15',
++    frag: `{vec3 c=meadow(vW);float gx=clamp(vX,-1.,1.),t=vT;vec3 tip=mix(c*1.25,${lin('#d6e45e')},.62);c=mix(c*vec3(.50,.62,.52),c*1.06,smoothstep(0.,.45,t));c=mix(c,tip,smoothstep(.35,1.,t)*(.55+.35*vGu));c*=mix(.86,1.12,smoothstep(-.25,.25,gx));c*=1.-.16*exp(-gx*gx*60.)*smoothstep(1.,.5,t);c=mix(c,${lin('#eaf08a')},smoothstep(.62,1.,gx)*smoothstep(.15,.6,t)*.45);c*=mix(vec3(1.),vec3(.60,.62,.55),vS);c*=mix(vec3(.84,.94,.92),vec3(1.12,1.05,.92),vR);diffuseColor.rgb=c;}`, shade: `mix(${GRASS_SH},${lin('#aac85e')},vT*vT*.5)`, rim: '.0', spec: '.0', warm: '.12', wrap: '.15',
+     extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),3.)*vT*.30*band;'
+   });
++  /* the lawn between the tufts: small round leaflets, close together, only near the camera */
++  M.lawn = toon({ side: T.DoubleSide }, {
++    key: 'lawn1p', leaf: 1, uniforms: M.lU = { uGS: { value: .16 }, uGN: { value: 104 }, uGC: { value: V() } },
++    vPars: 'attribute vec3 aG;varying float vT,vX,vS,vR,vE;varying vec2 vW;uniform sampler2D tH,tN;uniform vec3 uHM,uGC;uniform float uGS,uGN;float hgt;vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}',
++    vNorm: 'objectNormal=vec3(0.,1.,0.);',
++    vert: `{float span=uGN*uGS;vec2 c=(aG.xy+.5)*uGS;c+=floor((uGC.xz-c)/span+.5)*span;vec2 id=floor(c/uGS+.01),r=h2(id+7.);vec2 w=c+(r-.5)*uGS*1.3;vec4 H=texture2D(tH,w*uHM.x+uHM.y);
++      float e=smoothstep(span*.5,span*.26,length(w-uGC.xz)),n=texture2D(tN,w*.09).g;float k=smoothstep(.20,.6,H.g)*e*(.55+.55*r.x+.75*smoothstep(.45,.62,n))*mix(.05,1.,smoothstep(.7,2.,length(vec3(w.x,H.r,w.y)-cameraPosition)));
++      float a=r.y*6.283,ca=cos(a),sa=sin(a);vec3 p=position*k;p.xz=mat2(ca,sa,-sa,ca)*p.xz;float gu=smoothstep(.38,.66,texture2D(tN,w*.016-vec2(uTime*.040,uTime*.022)).g);
++      hgt=p.y;transformed=vec3(w.x+p.x+hgt*.22*gu,H.r+hgt-.012,w.y+p.z+hgt*.14*gu);vT=uv.y;vX=uv.x*2.-1.;vE=e;vS=H.a;vR=r.x;vW=w;if(k<.05)transformed.y-=5.;}`,
++    world: PUSH, fPars: 'varying float vT,vX,vS,vR,vE;varying vec2 vW;' + MEADOW,
++    frag: `{vec3 c=meadow(vW),g0=c;c=mix(c*vec3(.70,.80,.68),c,smoothstep(0.,.45,vT));c=mix(c,mix(g0*1.22,${lin('#d6e25a')},.50),smoothstep(.4,1.,vT)*.8);c*=mix(.90,1.08,smoothstep(-.3,.3,vX));c*=mix(vec3(1.),vec3(.60,.62,.55),vS);c*=mix(vec3(.86,.94,.94),vec3(1.10,1.05,.94),vR);diffuseColor.rgb=mix(g0,c,smoothstep(0.,.5,vE));}`, shade: `mix(${GRASS_SH},${lin('#aac85e')},vT*vT*.4)`, rim: '.0', spec: '.0', warm: '.12', wrap: '.15',
++    extra: 'c+=base*pow(max(dot(-vd,uSunDir),0.),3.)*vT*.22*band;'
++  });
+   /* blossom: heaps of soft lobes, a little light coming through where the sun stands behind them */
+   const CAN = far => ({ key: 'canopy5' + (far ? 'f' : ''), uniforms: TILE, vPars: 'float hgt;',
+     world: far ? '' : `float ph=wPos.x*.13+wPos.z*.11;wPos.xyz+=vec3(sin(uTime*.9+ph),sin(uTime*1.3+ph*2.)*.6,cos(uTime*.8+ph))*.10*uWind*smoothstep(.4,3.,position.y);`,
+diff --git a/js/world.js b/js/world.js
+index 74531f6..5be84da 100644
+--- a/js/world.js
++++ b/js/world.js
+@@ -211,11 +211,11 @@ async function buildWorld(seedStr, q, tick) {
+     for (const t of W.shed) stamp(t.x, t.z, t.r * 1.15, pet, e => smooth(1, .35, e)); for (const s of W.solids) if (!s.thin && s.r > .5) stamp(s.x, s.z, s.r + st * .9, no, e => smooth(1, .45, e));
+     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = i * st - SIZE / 2, z = j * st - SIZE / 2, g = smooth(.55, .15, W.pa[k]) * smooth(.70, .82, W.ny.getY(k)) * smooth(wy + .28, wy + .75, H[k]) * (1 - no[k]) * (1 - .55 * pet[k]) * (Math.hypot(x, z) < 118 ? 1 : 0); d.set([h16(H[k]), h16(g), h16(pet[k]), h16(low[k])], k * 4); }
+     const t = W.map = new T.DataTexture(d, n, n, T.RGBAFormat, T.HalfFloatType); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; U.tH.value = t; U.uHM.value.set(1 / (st * n), (SIZE / 2 / st + .5) / n, 0);
+-    const g = new T.InstancedBufferGeometry(), r = rngOf(9), P = [], Q = [], NN = [], I2 = [], A = new Float32Array(q.gn * q.gn * 3); for (let b = 0; b < q.blades; b++) { // a tuft: plump blades that rise from one root and arch outward
+-      const a = (b + r() * .6) / q.blades * TAU * 2, inner = b % 2, L = (inner ? .15 : .29) + r() * .09, w = .048 + r() * .012, h = (inner ? .40 : .30) + r() * .08, ca = Math.cos(a), sa = Math.sin(a), x = ca * .05 + (r() - .5) * .16, z = sa * .05 + (r() - .5) * .16, o = P.length / 3;
+-      for (const [e, t] of [[-.62, 0], [.62, 0], [-1, .40], [1, .40], [-.92, .68], [.92, .68], [-.56, .88], [.56, .88], [0, 1.03]]) { const d = L * t * t * 1.12, y = h * (t * 2.15 - t * t * 1.30); P.push(x + ca * d - sa * e * w, y, z + sa * d + ca * e * w); NN.push(-sa, 0, ca); Q.push(e * .5 + .5, t); }
+-      for (const k of [0, 2, 4]) I2.push(o + k, o + k + 1, o + k + 3, o + k, o + k + 3, o + k + 2); I2.push(o + 6, o + 7, o + 8); }
+-    for (let j = 0; j < q.gn; j++) for (let i = 0; i < q.gn; i++) A.set([i, j, 0], (j * q.gn + i) * 3); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(Q, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(NN, 3)); g.setIndex(I2); g.setAttribute('aG', new T.InstancedBufferAttribute(A, 3)); g.instanceCount = q.gn * q.gn; const m = W.grass = new T.Mesh(g, M.grass); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 5; group.add(m); M.gU.uGS.value = q.gs; M.gU.uGN.value = q.gn;
++    const sheet = (n, build, mat, U0, gs) => { const g = new T.InstancedBufferGeometry(), P = [], Q = [], NN = [], I2 = [], A = new Float32Array(n * n * 3); build((x, z, ca, sa, prof) => { const o = P.length / 3; for (const [e, t, d, y, wd] of prof) { P.push(x + ca * d - sa * e * wd, y, z + sa * d + ca * e * wd); NN.push(-sa, 0, ca); Q.push(e * .5 + .5, t); } const k = prof.length; for (let i = 0; i + 3 < k; i += 2) I2.push(o + i, o + i + 1, o + i + 3, o + i, o + i + 3, o + i + 2); I2.push(o + k - 3, o + k - 2, o + k - 1); });
++      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) A.set([i, j, 0], (j * n + i) * 3); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(Q, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(NN, 3)); g.setIndex(I2); g.setAttribute('aG', new T.InstancedBufferAttribute(A, 3)); g.instanceCount = n * n; const m = new T.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 5; group.add(m); U0.uGS.value = gs; U0.uGN.value = n; return m; };
++    const r = rngOf(9), curve = (L, th0, th1, w, S, shape) => { const o = []; let d = 0, y = 0; for (let i = 0; i <= S; i++) { const t = i / S; if (i) for (let q = 0; q < 4; q++) { const u = (i - 1 + (q + .5) / 4) / S, th = th0 + (th1 - th0) * u * u; d += Math.sin(th) * L / S / 4; y += Math.cos(th) * L / S / 4; } if (i < S) o.push([-1, t, d, y, w * shape(t)], [1, t, d, y, w * shape(t)]); else o.push([0, 1, d, y, 0]); } return o; };
++    W.grass = sheet(60, put => { const n = 5; for (let b = 0; b < n; b++) { const inn = b === 0, a = b / (n - 1) * TAU + r() * .9; put(Math.cos(a) * .035, Math.sin(a) * .035, Math.cos(a), Math.sin(a), curve((inn ? .36 : .31) + r() * .09, inn ? .06 : .30, inn ? 1.15 : 2.05 + r() * .35, .056 + r() * .012, 6, t => (.58 + .50 * Math.sin(Math.min(1, t * .9 + .16) * Math.PI * .85)) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 4.5))))); } }, M.grass, M.gU, .62);
++    W.lawn = sheet(104, put => { for (let b = 0; b < 5; b++) { const a = b / 5 * TAU + r() * .8, x = (r() - .5) * .11, z = (r() - .5) * .11; put(x, z, Math.cos(a), Math.sin(a), curve(.085 + r() * .04, .30, 1.45, .027 + r() * .007, 3, t => t < .2 ? .7 : t < .5 ? 1.1 : .92)); } }, M.lawn, M.lU, .16);
+   } await tick(.75);
+   { const R = rngOf(hashStr(seedStr) ^ 6211); for (let i = 0; i < 1500 * q.flora + 500; i++) { const a = R() * TAU, d = 4 + Math.sqrt(R()) * 90, x = Math.cos(a) * d, z = Math.sin(a) * d, s = .75 + R() * .75; if (!dry(x, z, .3) || W.pa[Math.round((z + SIZE / 2) / st) * (S + 1) + Math.round((x + SIZE / 2) / st)] > .12 || inside(x, z) || drop(x, z, .5) > .35) continue; put('clover' + (R() < .6 ? 0 : 1), { x, y: height(x, z) - .02, z, ry: R() * TAU, s }); } }
+ 
+diff --git a/js/game.js b/js/game.js
+index 15d86be..64fad4c 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -437,7 +437,7 @@ function step(raw) {
+   for (const l of W.lod) { const d = Math.max(0, Math.hypot(l.c.x - camera.position.x, l.c.z - camera.position.z) - l.r * .7); const k = perf.lite * QUAL[G1.quality].far; l.m.visible = d < l.far * k && d >= l.near * k; } W.flora.update(camera, QUAL[G1.quality].far * perf.lite); ENV.follow(M1 === 'menu' ? _a.copy(P.pos) : P.pos.clone());
+   if (M1 === 'play') { updateHud(raw); }
+ }
+-function draw(raw) { WAKE.update(raw, P.pos); { const d = camera.getWorldDirection(_d), l = Math.hypot(d.x, d.z) || 1, k = M.gU.uGN.value * M.gU.uGS.value * .34; M.gU.uGC.value.set(camera.position.x + d.x / l * k, 0, camera.position.z + d.z / l * k); } renderer.shadowMap.needsUpdate = G1.quality === 'high' || frameN % 2 === 0; frameN++; SKY.position.copy(camera.position); const fp = !beast.visible && !(P.tp && G1.mode !== 'menu'); post.render(scene, fxScene, camera, fp ? VM.scene : null, VM.cam, { exposure: ENV.ex * (P.adapt || 1), hurt: P.hurt + (P.hp < P.max * .3 && G1.mode === 'play' ? .28 + .12 * Math.sin(U.uTime.value * 5) : 0), low: G1.mode === 'over' ? .45 : 0, roar: REDUCED ? 0 : smooth(.3, 1.15, P.roarT) }); overlay(raw); }
++function draw(raw) { WAKE.update(raw, P.pos); { const d = camera.getWorldDirection(_d), l = Math.hypot(d.x, d.z) || 1, k = M.gU.uGN.value * M.gU.uGS.value * .34; M.gU.uGC.value.set(camera.position.x + d.x / l * k, 0, camera.position.z + d.z / l * k); M.lU.uGC.value.set(camera.position.x + d.x / l * k * .52, 0, camera.position.z + d.z / l * k * .52); } renderer.shadowMap.needsUpdate = G1.quality === 'high' || frameN % 2 === 0; frameN++; SKY.position.copy(camera.position); const fp = !beast.visible && !(P.tp && G1.mode !== 'menu'); post.render(scene, fxScene, camera, fp ? VM.scene : null, VM.cam, { exposure: ENV.ex * (P.adapt || 1), hurt: P.hurt + (P.hp < P.max * .3 && G1.mode === 'play' ? .28 + .12 * Math.sin(U.uTime.value * 5) : 0), low: G1.mode === 'over' ? .45 : 0, roar: REDUCED ? 0 : smooth(.3, 1.15, P.roarT) }); overlay(raw); }
+ function frame(t) { requestAnimationFrame(frame); if (!loopOn) return; const ms = t - last; last = t; const dt = clamp(ms / 1000, .001, .05); if (perf.fit) { const k = perf.fit; perf.fit = 0; k > 1 ? applyQuality() : resize(); } /* sizes change just before a drawing, never after it, so no empty picture is shown */ step(dt); draw(dt); if (ms < 400 && G1.mode === 'play') autoRes(ms); }
+ 
+ /* ---------- start-up ---------- */
