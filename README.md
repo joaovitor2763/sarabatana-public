@@ -16,6 +16,7 @@ Para refazer ou criar peças:
 
 - **[Como cada modelo é feito](docs/MODELOS.md)**, do desenho até o jogo.
 - **[Como gerar peças 3D com o fal.ai](docs/GUIA-FAL.md)**, passo a passo, com comparação de geradores e custos.
+- **[Os prompts](docs/PROMPTS.md)**: os pedidos do João, por etapa, e os que geraram os desenhos.
 
 ## Rodar no seu computador
 
@@ -30,7 +31,7 @@ python3 -m http.server 8000
 
 O three.js vem da internet, então é preciso estar conectado.
 
-O repositório tem cerca de 800 MB, quase tudo modelos e desenhos. Para baixar só o jogo e os guias, uns 80 MB:
+O repositório tem cerca de 1,4 GB, quase tudo modelos, desenhos e vídeos. Para baixar só o jogo e os guias, uns 80 MB:
 
 ```
 git clone --filter=blob:none --sparse https://github.com/joaovitor2763/sarabatana-public
@@ -46,7 +47,11 @@ cd sarabatana-public && git sparse-checkout set a js docs
 | `a/` | O que o jogo carrega: modelos, texturas, telas, músicas e fontes |
 | `docs/` | A história e os guias |
 | `tools/refs` | Os desenhos que servem de alvo |
-| `tools/models3d` | Os modelos em GLB |
+| `tools/models3d` | Os modelos em GLB. `tripo` e `comparacao` têm os originais dos geradores pagos |
+| `tools/draw/prompts` | Os prompts dos desenhos, como foram rodados |
+| `tools/music` | Os scripts da trilha. `opcoes` tem as três primeiras ideias |
+| `galeria/floresta`, `galeria/natal` | Imagens-alvo, prints e comparações de cada rodada |
+| `galeria/videos`, `galeria/trilha` | As versões do vídeo de divulgação e das músicas |
 | `tools/` | Os scripts de desenho, 3D, música, vídeo e testes |
 
 Os módulos da edição de Natal estão listados no [guia dos modelos](docs/MODELOS.md#a-versão-de-natal). Os comentários do código estão em inglês.

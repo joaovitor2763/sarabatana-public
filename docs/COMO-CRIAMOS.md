@@ -253,3 +253,4 @@ Se você jogar, é disso que mais precisamos: o que sentiu, em que momento, e se
 - [Jogar](https://claude.ai/artifact/16vvuGd39mHsvM7aJTyYjE)
 - [Como cada modelo é feito, do desenho ao jogo](MODELOS.md)
 - [Como gerar peças 3D com o fal.ai](GUIA-FAL.md)
+- [Os prompts e os pedidos, do jeito que foram escritos](PROMPTS.md)

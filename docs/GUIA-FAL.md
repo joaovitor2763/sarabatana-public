@@ -72,7 +72,7 @@ await writeFile(saida, Buffer.from(await glb.arrayBuffer()));
 
 Fizemos as chamadas por um conector do fal ligado ao Claude, e não por este script. Ele segue a [documentação do Tripo no fal.ai](https://fal.ai/models/tripo3d/h3.5/image-to-3d/api) com os mesmos parâmetros, mas **não foi executado nesta forma**.
 
-Cada peça sai com cerca de 500 mil triângulos e 20 MB. As 13 originais estão em `tools/models3d/tripo`, então dá para seguir daqui sem gastar nada.
+Cada peça sai com cerca de 500 mil triângulos e 20 MB. As 16 originais estão em `tools/models3d/tripo`, com as três que não entraram no jogo, então dá para seguir daqui sem gastar nada.
 
 ### 3. Converta para o jogo
 
@@ -179,7 +179,7 @@ O modelo sozinho não basta. Estas quatro coisas fizeram as peças parecerem do 
 - Os geradores não usaram semente fixa. Pedir de novo dá outra peça, parecida. Por isso guardamos os originais.
 - A lanterna foi a primeira, convertida com uma versão anterior do script e uma máscara pintada à mão para as janelas acesas. Nem a máscara nem o comando exato ficaram guardados.
 - Lanterna, caverna, túnel, pedra, barraca, carrossel e rampa foram convertidas antes de um ajuste no script. Hoje a forma e a cor saem iguais, com o sombreado um pouco mais liso.
-- Os modelos do Meshy, do Seed3D e do TRELLIS.2 não estão aqui: serviram só para a comparação.
+- Os modelos do Meshy, do Seed3D e do TRELLIS.2 serviram só para a comparação e estão em `tools/models3d/comparacao`.
 
 ## Quanto custou
 

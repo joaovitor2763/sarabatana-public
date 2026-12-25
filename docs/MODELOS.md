@@ -25,7 +25,8 @@ desenho (tools/draw)  >  peça bruta e limpeza (tools/generate)  >  tools/models
 | `tools/generate/fixes` | Consertos feitos para uma peça específica |
 | `tools/models3d` | Modelos prontos em GLB, com `_mid` e `_far` para longe, e as fotos de cada um |
 | `tools/models3d/before` | As peças como saíram do gerador, antes dos consertos |
-| `tools/models3d/tripo` | As 13 peças de Natal como saíram do Tripo |
+| `tools/models3d/tripo` | As 16 peças de Natal como saíram do Tripo. 13 estão no jogo |
+| `tools/models3d/comparacao` | A lanterna e a caverna nos outros geradores |
 | `tools/blender` | GLB para os arquivos do jogo: `rig.py` (personagens), `props.py` (cenário) |
 | `a` | O que o jogo carrega: `fig_*` (personagens) e `prop_*` (cenário) |
 | `tools/proposals` | Mudanças estudadas à parte, com fotos. O jogo usa duas pastas daqui: `wool` (fios de lã da Paina) e `goblin_light` (goblins de longe) |
