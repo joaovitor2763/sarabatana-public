@@ -6,6 +6,7 @@ it is thinned, unfolded and painted from its own picture. What the surroundings 
     ZFIT   front: the same front as REF (gates)      SIZE   times taller than REF it will stand; multiply h in js/natal.js by it
     DARK   0..1: an open arch gets a dark back at this depth, DARKPAD cells wider than the opening, DARKGLOW [r,g,b] the light deep inside
     CENTER 1: no REF, the piece is one high and stands on the middle of its foot
+    MIRROR 1: the back is made the mirror of the front, for a piece that is seen from all round and was drawn from one side
     GRADE  0 keeps the generator's colours           SHINE  mask over the drawing: only there may a colour pass for light
     TURN, FLIP   by hand, when the outline cannot tell
 Needs trimesh, xatlas, fast_simplification, scipy, scikit-image, pillow."""
@@ -113,12 +114,17 @@ def picture(p,tri,w,h,pad):
 def pack(p,n,uv,tri):
     s=float(np.abs(p).max()); b=lambda a: base64.b64encode(a.tobytes()).decode(); assert len(p)<65536
     return dict(s=round(s,5),p=b(np.round(p/s*32767).astype('<i2')),n=b(np.round(np.clip(n,-1,1)*127).astype('i1')),uv=b(np.round(np.clip(uv,0,1)*65535).astype('<u2')),i=b(tri.astype('<u2')))
+MIRROR=os.environ.get('MIRROR')
 # weld what the file keeps apart at the seams of its picture, so that it can be thinned
 _,first,inv=np.unique(np.round(P,5),axis=0,return_index=True,return_inverse=True); P=P[first]; F=inv.ravel()[F]; F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]
 if os.environ.get('FLIP'): F=F[:,::-1]
 out={}; im=np.zeros((tex,tex*3//2,3),np.float32); os.makedirs(OUT,exist_ok=True)
 for lod,count,w,pad in (('near',near,tex,3),('mid',mid,tex//2,2),('far',far,512,2)):
-    p,i=thin(P,F,count); p,n,uv,f,pic=picture(p,i,w,w,pad)
+    p,i=thin(P,F,count)
+    if MIRROR:   # only the front half is kept and painted; the back is the same half seen in a mirror, and the picture has twice the room
+        i=i[(p[i][:,:,2]<0).any(1)]; p=p.copy(); p[:,2]=np.minimum(p[:,2],0); i=i[np.linalg.norm(np.cross(p[i[:,1]]-p[i[:,0]],p[i[:,2]]-p[i[:,0]]),axis=1)>1e-9]; u,j=np.unique(i,return_inverse=True); p,i=p[u],j.reshape(-1,3)
+    p,n,uv,f,pic=picture(p,i,w,w,pad)
+    if MIRROR: k=len(p); p=np.vstack([p,p*[1,1,-1]]); n=np.vstack([n,n*[1,1,-1]]); uv=np.vstack([uv,uv]); f=np.vstack([f,f[:,::-1]+k])
     if lod=='near': im[:,:tex]=pic; uv=uv*[2/3,1]
     elif lod=='mid': im[:w,tex:]=pic; uv=uv*[1/3,.5]+[2/3,0]
     else: Image.fromarray((np.clip(pic,0,1)*255).astype(np.uint8)).save(os.path.join(OUT,f'prop_{NAME}_low.jpg'),quality=86)

@@ -563,9 +563,47 @@ O primeiro pedido, em inglês, não está copiado aqui. Dizia para melhorar muit
 >
 > *25/12, 15:47*
 
+### 10. Refazer o que destoava
+
+> Essa árvore tá feia
+>
+> *26/12, 08:48, com dois prints*
+
+> Os laços tbm sem detalhes
+>
+> *26/12, 08:48*
+
+> A flor , etc
+>
+> *26/12, 08:49*
+
+> Olha tudo o que for legal de refazer, tipo grama faz sentido? Partículas de neve faz? O gelo nas animações da bola congelante que explode? Pedras lançadas ? Os mobs ? Como Krampus e o nocturnal?
+>
+> *26/12, 09:43*
+
+> A animação do Krampus está bem ruim, visualmente ele tá ok, mas precisa ver melhor movimentos principalmente quando ele sobe os braços, confere outros mobs tbm. E a lingua pra fora tá meio fixa precisa melhorar
+>
+> *26/12, 10:21*
+
+> O Krampus e o Breu estavam melhores antes parece
+>
+> Na real o Breu tá melhor agora mas o Krampus antes era “maior” sabe
+>
+> Talvez criar mais imagens deles para o modelo de Ia usar e testar de referência ?
+>
+> *26/12, 10:24*
+
+> Acho que só o porrete que ele segura que poderia ser um porrete mesmo e não um monte de galhos juntos
+>
+> *26/12, 10:40*
+
+> A mão do Krampus segurando o porrete ta ruim , revisa
+>
+> *26/12, 11:38*
+
 ## Os prompts dos desenhos
 
-O texto completo está em `tools/draw/prompts`, dentro dos scripts que o Claude rodou. Os textos são os originais, em inglês; só os nomes das pastas foram trocados. O modelo é o `openai/gpt-image-2.6-sunburst`, e quase todo pedido leva um desenho já aprovado como referência. É isso que mantém o estilo.
+O texto completo está em `tools/draw/prompts`, dentro dos scripts que o Claude rodou. Os textos são os originais, em inglês; só os nomes das pastas foram trocados. O modelo é o `openai/gpt-image-2.6-sunburst`, menos nas edições de 26/12, feitas no `nano-banana-3` e copiadas em [Desenhos e parâmetros do fal](PROMPTS-FAL.md). Quase todo pedido leva um desenho já aprovado como referência. É isso que mantém o estilo.
 
 | Arquivo | O que pediu | Onde está o resultado |
 |---|---|---|
@@ -596,7 +634,7 @@ Quase todo prompt bom tinha estas quatro partes. Este é o de um goblin, encurta
 
 ## Os prompts dos modelos 3D
 
-Não existem. O Pixal3D, o Tripo e os outros geradores recebem **só a imagem**, sem texto. As imagens enviadas estão em `tools/refs` e `tools/refs/fal`, e os parâmetros, no [guia dos modelos](MODELOS.md) e no [guia do fal.ai](GUIA-FAL.md).
+Não existem. O Pixal3D, o Tripo e os outros geradores recebem **só a imagem**, sem texto. As imagens enviadas estão em `tools/refs` e `tools/refs/fal`, e os parâmetros, em [Desenhos e parâmetros do fal](PROMPTS-FAL.md), no [guia dos modelos](MODELOS.md) e no [guia do fal.ai](GUIA-FAL.md).
 
 ## O que não está aqui
 

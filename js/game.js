@@ -404,6 +404,7 @@ function fullscreen() { // phones: use the whole screen when the page is allowed
 /* shader programs are built the first time something is drawn, which would freeze a frame mid-fight: one speck of goblin far below ground
    keeps theirs alive between waves, and the hidden effects are compiled up front */
 function warm() {
+  if (XMAS) XMAS.cold();
   const m = FIG.scamp ? makeFigure('scamp', M.gobSkin(FIG.scamp.map)).mesh : new T.Mesh(GOBGEO.scamp.body, M.gobKey()); m.position.set(0, -300, 0); m.scale.setScalar(.001); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; scene.add(m); if (FIG.scamp) { const o = new T.Mesh(GOBGEO.brute.body, M.gobKey()); o.position.copy(m.position); o.scale.copy(m.scale); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scene.add(o); } // and one of the goblins that are still built from plain shapes
   renderer.setRenderTarget(post.main); renderer.compile(scene, camera); renderer.compile(fxScene, camera); renderer.setRenderTarget(null);
   // then one whole frame with everything in it, seen or not, so that no shape or picture has to travel to the graphics chip during play

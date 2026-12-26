@@ -1,6 +1,6 @@
 # Como gerar peças 3D com o fal.ai
 
-Este guia vai do desenho pronto até a peça dentro do jogo, usando geradores pagos por uso no [fal.ai](https://fal.ai). Foi assim que nasceram 13 peças do cenário de Natal. Não é preciso Mac, placa de vídeo nem Blender.
+Este guia vai do desenho pronto até a peça dentro do jogo, usando geradores pagos por uso no [fal.ai](https://fal.ai). Foi assim que nasceram 16 peças do cenário de Natal, e também o Krampus, o porrete dele e o Breu. Não é preciso Mac, placa de vídeo nem Blender.
 
 ```
 desenho (tools/refs)  >  fundo cinza  >  Tripo no fal.ai  >  tools/models3d/tripo/*.glb  >  glb2prop.py  >  a/prop_*  >  js/natal.js
@@ -72,7 +72,7 @@ await writeFile(saida, Buffer.from(await glb.arrayBuffer()));
 
 Fizemos as chamadas por um conector do fal ligado ao Claude, e não por este script. Ele segue a [documentação do Tripo no fal.ai](https://fal.ai/models/tripo3d/h3.5/image-to-3d/api) com os mesmos parâmetros, mas **não foi executado nesta forma**.
 
-Cada peça sai com cerca de 500 mil triângulos e 20 MB. As 16 originais estão em `tools/models3d/tripo`, com as três que não entraram no jogo, então dá para seguir daqui sem gastar nada.
+Cada peça sai com cerca de 500 mil triângulos e 20 MB. As que usamos estão em `tools/models3d/tripo`, com a ponte e o trenó, que não entraram no jogo, então dá para seguir daqui sem gastar nada. Os textos e parâmetros das peças de 26/12 estão em [Desenhos e parâmetros do fal](PROMPTS-FAL.md).
 
 ### 3. Converta para o jogo
 
@@ -155,7 +155,9 @@ y = p[:, 1] * 4.5 + (2.6*t*t + .05 - 1.4 - 2.88*t)
 
 O tamanho de cada peça é o `h` em `js/natal.js`: caverna 10.54, portão 10.98, túnel 9.24, ruína 8.93, barraca 4.6, carrossel 7.2 e rampa 1. O lugar é em `js/vale.js`.
 
-Tire uma foto do jogo com a peça antiga e outra com a nova, no mesmo ponto e na mesma luz, ao lado do desenho. **Só troque se a nova ganhar.** Geramos 16 e ficamos com 13: a ponte era curta demais para o lago, a árvore grande perdia as luzes e o balanço do vento, e o trenó antigo já estava melhor.
+Tire uma foto do jogo com a peça antiga e outra com a nova, no mesmo ponto e na mesma luz, ao lado do desenho. **Só troque se a nova ganhar.** No dia 25 geramos 16 e ficamos com 13: a ponte era curta demais para o lago, a árvore grande perdia as luzes, e o trenó antigo já estava melhor. No dia 26 geramos mais dez e ficaram duas, os presentes e o arbusto com neve. A árvore recusada também voltou, com a frente espelhada nas costas, a cor corrigida, 42 pontos de luz e a estrela acesa.
+
+![A praça com a árvore e os presentes novos](img/praca.jpg)
 
 ![Antes e depois das primeiras peças](img/tripo-antes-depois.jpg)
 

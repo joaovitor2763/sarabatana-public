@@ -11,6 +11,7 @@ const TYPES = {
   ogre:    { name: 'Ogre',    hint: 'Jump when it slams. Run when it throws.', size: 3.5, hy: 0.86, hp: 440, sp: 2.9, dmg: 23, pts: 3000, cost: 0, from: 5, skin: 0x6b7a45, tw: 1.6, hs: .68, aw: 1.8 }
 };
 /* how each one stands: stoop, bent knees, bent elbows, how far the arms hang down */
+const WIELD = { ogre: 1, brute: 1, shaman: 1, scamp: 1 }, _w = new T.Vector3(), _x = new T.Vector3(), _wq = new T.Quaternion(), _wv = new T.Vector3(), _wm = new T.Matrix4(), _wn = new T.Matrix4(), UP1 = new T.Vector3(0, 1, 0);
 const STANCE = { scamp: [.34, .55, .75, .55], thief: [.42, .60, .95, .45], slinger: [.14, .25, .45, .60], bomber: [.20, .35, .70, .35], brute: [.26, .28, .40, .50], shaman: [.34, .22, .60, .40], ogre: [.24, .24, .35, .55] };
 /* how each one runs. step: how far one stride carries it, for its height; bob: how high it bounces; roll: how much it sways from foot to foot;
    arm: how far the arms swing; lean: how far it leans into a run; heavy: how long a foot stays down, and how hard it lands */
@@ -74,12 +75,13 @@ class Gob {
     const t = this.t = TYPES[type]; this.type = type; if (XMAS && type === 'ogre') this.who = o.who || XMAS.boss(G1.wave || 5); const w = o.wave || 1;
     this.elite = !!o.elite; const grow = 1 + Math.min(.75, .035 * (w - 1)) * rnd(.35, 1); this.size = t.size * (type === 'ogre' ? 1 + Math.min(.6, .035 * (w - 5)) : grow) * (this.elite ? 1.3 : 1);
     this.maxHp = this.hp = Math.round(t.hp * (1 + .13 * (w - 1) + .012 * (w - 1) ** 2) * (this.elite ? 2.1 : 1) * (this.size / t.size) ** .6); this.dmg = t.dmg * (1 + .06 * (w - 1)) * (this.elite ? 1.25 : 1); this.sp = t.sp * (1 + Math.min(.35, .018 * (w - 1))) * rnd(.92, 1.1) * (XMAS ? XMAS.pace(w) : 1);
+    if (this.who === 'krampus') this.size *= 1.14; // the biggest of the three
     this.r = .24 * this.size * Math.sqrt(t.tw || 1); this.pos = V(x, W.height(x, z), z); this.vel = V(); this.yaw = rnd(TAU); this.state = 'emerge'; this.st = 0; this.age = 0; this.cd = rnd(.5, 2); this.ph = rnd(TAU); this.side = Math.random() < .5 ? -1 : 1; this.flash = 0; this.poison = 0; this.slow = 0; this.nerve = rnd(.2, 1); this.stuck = []; this.air = false; this.say = rnd(2, 7); this.mark = 0; this.phase = 0;
     const g = this.g = new T.Group(), G0 = GOBGEO[type], fk = this.fk = XMAS ? XMAS.figOf(this) : type, m = this.mat = FIG[fk] ? M.gobSkin(FIG[fk].map) : M.gobKey(); this.un = { uFlash: { value: 0 }, uTint: { value: new T.Color(0, 0, 0) }, uFrost: { value: 0 }, uCloth: { value: pick(GOBWEAR) }, uSkin: { value: pick(GOBSKIN) } };
     const obc = m.onBeforeCompile; m.onBeforeCompile = s => { obc(s); s.uniforms.uFlash = this.un.uFlash; s.uniforms.uTint = this.un.uTint; s.uniforms.uFrost = this.un.uFrost; s.uniforms.uCloth = this.un.uCloth; s.uniforms.uSkin = this.un.uSkin; };
     if (this.elite) this.un.uTint.value.setRGB(.55, .3, .04);
     const mk = (geo, x0, y0, z0, par) => { const q = new T.Mesh(geo, m); q.position.set(x0, y0, z0); q.castShadow = true; q.receiveShadow = true; par.add(q); return q; }, tw = t.tw || 1;
-    if (FIG[type]) { for (const k of ['b', 'head', 'rA', 'lA', 'rL', 'lL']) this[k] = new T.Object3D(); this.fig = makeFigure(fk, m); this.fig.mesh.scale.setScalar(1.14); g.add(this.fig.mesh); this.grown(this.fig.B); if (ARMS[type]) { const [geo, lean] = ARMS[type], h = this.fig.rest.find(b => b.name === 'handR'), a = this.fig.rest.find(b => b.name === 'armR'), q = this.arm = new T.Mesh(geo, M.arm); q.castShadow = true; q.quaternion.setFromUnitVectors(a.dir, V(0, -1, 0)).invert().multiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2 * lean)); q.position.copy(h.dir).multiplyScalar(type === 'ogre' ? .075 : .05); this.fig.B.handR.add(q); } if (XMAS) XMAS.costume(this); } else { this.b = new T.Group(); g.add(this.b); this.body = mk(G0.body, 0, .26, 0, this.b); this.head = mk(G0.head, 0, tw > 1 ? .58 : .56, tw > 1 ? -.07 : 0, this.b); this.head.scale.setScalar(t.hs || 1); this.rA = mk(G0.rA, .19 * tw, .5, 0, this.b); this.lA = mk(G0.lA, -.19 * tw, .5, 0, this.b); this.rL = mk(G0.rL, .08 * tw, .27, 0, g); this.lL = mk(G0.lL, -.08 * tw, .27, 0, g); }
+    if (FIG[type]) { for (const k of ['b', 'head', 'rA', 'lA', 'rL', 'lL']) this[k] = new T.Object3D(); this.fig = makeFigure(fk, m); this.fig.mesh.scale.setScalar(1.14); g.add(this.fig.mesh); this.grown(this.fig.B); if (ARMS[type]) { const [geo, lean] = ARMS[type], h = this.fig.rest.find(b => b.name === 'handR'), a = this.fig.rest.find(b => b.name === 'armR'), q = this.arm = new T.Mesh(geo, M.arm); q.castShadow = true; q.quaternion.setFromUnitVectors(a.dir, V(0, -1, 0)).invert().multiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2 * lean)); q.position.copy(h.dir).multiplyScalar(type === 'ogre' ? .075 : .05); if (this.fist = FIG[fk].fist) { q.position.copy(this.fist.at); q.quaternion.setFromUnitVectors(UP1, this.fist.axis); } this.fig.B.handR.add(q); } if (XMAS) XMAS.costume(this); } else { this.b = new T.Group(); g.add(this.b); this.body = mk(G0.body, 0, .26, 0, this.b); this.head = mk(G0.head, 0, tw > 1 ? .58 : .56, tw > 1 ? -.07 : 0, this.b); this.head.scale.setScalar(t.hs || 1); this.rA = mk(G0.rA, .19 * tw, .5, 0, this.b); this.lA = mk(G0.lA, -.19 * tw, .5, 0, this.b); this.rL = mk(G0.rL, .08 * tw, .27, 0, g); this.lL = mk(G0.lL, -.08 * tw, .27, 0, g); }
     g.scale.multiplyScalar(this.size); this.base = g.scale.clone(); this.gp = rnd(TAU); this.foot = 0; this.lv = V(); this.ly = this.yaw; this.beat = rnd(-.12, .12); this.lgR = this.lgL = this.ez = 0; // the springs: squash, lean forward, lean aside, head, twist, both arms, both legs, bend, height
     this.A = { sq: new Lag(210, 11), lx: new Lag(75, 8), lz: new Lag(75, 7), hx: new Lag(130, 8), hz: new Lag(110, 7), tw: new Lag(95, 9), ra: new Lag(330, 24), la: new Lag(300, 22), rl: new Lag(260, 22), ll: new Lag(260, 22), bx: new Lag(230, 20), by: new Lag(240, 20) };
     g.position.copy(this.pos); g.position.y -= this.size; scene.add(g); gobs.push(this);
@@ -149,8 +151,8 @@ class Gob {
         const j = Math.sin(this.age * 1.1 + this.ph) * 1.1 + this.side * .55; if (dist < 17) go(-dx - dz * j, -dz + dx * j, this.sp * (dist < 9 ? 1.12 : 1)); else if (dist > 26) go(dx, dz, this.sp * .9); else if (Math.sin(this.age * .9 + this.ph) > .45) { want = 0; } else go(-dz * this.side, dx * this.side, this.sp * .8); if (want) face = null; if (Math.random() < dt * .3) this.side *= -1; if (this.age > 34) this.set('dig'); break;
       }
       case 'dig': if (Math.random() < dt * 20) FX.dirt(p, .6); if (st > 1.6) { say(this, 'Got away'); this.gone(true); return; } break;
-      case 'slam': if (!this.said) { this.said = 1; Snd.at('growl', p, this.size); } if (st > .95 && !this.done) { this.done = 1; FX.wave(p.clone().addScaledVector(_d.set(dx, 0, dz), 1.4), this.dmg, this); shockProps(p, 5, 13); Snd.at('slam', p); G1.shake = Math.max(G1.shake, .8 * sat(1.3 - dist / 25)); if (dist < 3.3) raid ? XMAS.harm(this.dmg * 2.2, _a.set(p.x + dx * 2, p.y + 1.5, p.z + dz * 2)) : hurtPlayer(this.dmg, p, 9, this); } if (st > 1.5) { this.said = this.done = 0; this.cd = rnd(1.4, 2.4) - Math.min(.7, G1.wave * .03); this.set('rest'); } break;
-      case 'hurl': if (st > .9 && !this.done) { this.done = 1; throwShot('boulder', this.headAt(_a).setY(_a.y + .6), this.dmg * .85, 1, this); Snd.at('growl', p, this.size); } if (st > 1.4) { this.done = 0; this.cd = rnd(1.6, 2.8); this.set('seek'); } break;
+      case 'slam': if (!this.said) { this.said = 1; Snd.at('growl', p, this.size); } if (st > .95 && !this.done) { this.done = 1; FX.wave(p.clone().addScaledVector(_d.set(dx, 0, dz), 1.4), this.dmg, this); shockProps(p, 5, 13); Snd.at('slam', p); G1.shake = Math.max(G1.shake, .8 * sat(1.3 - dist / 25)); if (dist < (this.who === 'krampus' ? 3.8 : 3.3)) raid ? XMAS.harm(this.dmg * 2.2, _a.set(p.x + dx * 2, p.y + 1.5, p.z + dz * 2)) : hurtPlayer(this.dmg, p, 9, this); } if (st > 1.5) { this.said = this.done = 0; this.cd = rnd(1.4, 2.4) - Math.min(.7, G1.wave * .03); this.set('rest'); } break;
+      case 'hurl': if (st > .9 && !this.done) { this.done = 1; throwShot('boulder', this.load ? _a.copy(this.load.position) : this.headAt(_a).setY(_a.y + .6), this.dmg * .85, 1, this); Snd.at('growl', p, this.size); } if (st > 1.4) { this.done = 0; this.cd = rnd(1.6, 2.8); this.set('seek'); } break;
       case 'call': if (!this.done) { this.done = 1; Snd.at('horn', p); say(this, 'Calls for help'); for (let i = 0; i < 4 + Math.floor(G1.wave / 5); i++) { const a = rnd(TAU); G1.extra.push({ type: pick(G1.wave > 9 ? ['scamp', 'slinger', 'bomber'] : ['scamp', 'scamp', 'slinger']), x: p.x + Math.cos(a) * rnd(3, 7), z: p.z + Math.sin(a) * rnd(3, 7) }); } } if (st > 1.6) { this.done = 0; this.set('seek'); } break;
       case 'dead': return this.fall(dt);
     }
@@ -198,13 +200,15 @@ class Gob {
       case 'rest': if (big) { by = -.05; hx = -.25; } break;
       case 'cast': if (this.type === 'slinger') { const k = smooth(0, .15, st), u = smooth(.70, .80, st); ra = 2.7 * k * (1 - u) - .5 * u * (1 - smooth(.95, 1.15, st)); rz = .2 + Math.sin(st * 27) * .55 * k * (1 - u); la = 1.3 * k * (1 - u); ty = .55 * k - 1.2 * u * (1 - smooth(.9, 1.15, st)); bx = .16 * k - .45 * u * (1 - smooth(.9, 1.15, st)); ll = .5 * k * (1 - u); sq = .05 * k * (1 - u) - .08 * u; } // the sling whirls overhead, then the whole body follows the stone
         else { const k = smooth(0, .55, st), u = smooth(.72, .84, st); ra = la = 2.9 * k - 1.5 * u; bx = .22 * k - .42 * u; rise = .16 * Math.sin(Math.PI * sat((st - .55) / .3)); sq = .10 * k - .22 * u * (1 - smooth(.9, 1.1, st)); hx = .25 * k; } gait = .4; break;
-      case 'hurl': { const c = smooth(0, .22, st) * (1 - smooth(.36, .62, st)), k = smooth(.36, .68, st), u = smooth(.86, .97, st); bx = -.75 * c + .32 * k - .95 * u; ra = la = .7 * c + 3 * k - 2.3 * u; by = -.10 * c; sq = -.10 * c + .08 * k - .12 * u; gait = 0; break; } // stoops for the stone, heaves it up, throws
-      case 'slam': { const k = smooth(0, .55, st), u = smooth(.84, .95, st), o = smooth(1.15, 1.5, st); ra = la = 3.1 * k - 2.5 * u * (1 - o) - 3.1 * o; bx = .38 * k - 1.25 * u * (1 - o) - .38 * o; by = .05 * k * (1 - u) - .12 * u * (1 - o); sq = .13 * k * (1 - u) - .20 * u * (1 - o); hx = -.2 * k; gait = 0; break; }
+      case 'hurl': { const c = smooth(0, .22, st) * (1 - smooth(.36, .62, st)), k = smooth(.36, .68, st), h = smooth(.70, .86, st), u = smooth(.86, .97, st), o = smooth(1.12, 1.4, st); bx = -.75 * c + .22 * k + .16 * h - 1.05 * u + .67 * o; ra = la = .7 * c + 2.7 * k + .35 * h - 2.0 * u - 1.05 * o; hx = .25 * c - .1 * k + .25 * u * (1 - o); by = -.10 * c; sq = -.10 * c + .08 * k - .05 * h - .10 * u * (1 - o); gait = 0; break; } // stoops for the stone, heaves it up, sinks back under it, throws
+      case 'slam': { // sinks, rears up with both arms wide overhead, leans back a last bit, and comes down with all its weight, eyes on the beast
+        const c = smooth(0, .12, st) * (1 - smooth(.14, .34, st)), at = d => smooth(.12 + d, .46 + d, st), k = at(0), h = smooth(.52, .84, st), u = smooth(.84, .95, st), o = smooth(1.15, 1.5, st), air = k * (1 - u), arm = q => -.45 * c + 2.6 * q + .55 * h - 2.25 * u * (1 - o) - 3.15 * o; ra = arm(k); la = arm(at(.06)); bx = -.30 * c + .24 * k + .20 * h - 1.28 * u * (1 - o) - .44 * o; ty = this.side * (.16 * air + .10 * h * (1 - u)); bz = Math.sin(st * 36) * .022 * h * (1 - u);
+        by = -.06 * c + .05 * air - .10 * u * (1 - o); sq = -.10 * c + .12 * air - .19 * u * (1 - o); hx = .20 * c - .16 * k + .52 * u * (1 - o) + .16 * o; gait = 0; break; }
       case 'aim': bx = -.40; ra = la = -.95; hx = .35; rl = Math.sin(st * 15) * .65; by = -.05; bz = Math.sin(st * 41) * .025; gait = 0; if (Math.random() < dt * 14) FX.puff(_a.copy(this.pos), 0x8a7452, 1, .8); break; // paws the ground
       case 'charge': bx = -.62; ra = la = -1.15; hx = .30; gait = .55; break;
       case 'stun': { const k = Math.exp(-st * .55); bz = Math.sin(st * 5.2) * .30 * k; bx = Math.cos(st * 5.2) * .22 * k + .10; hx = Math.cos(st * 6.3) * .35; hz = Math.sin(st * 6.3) * .35; ra = .25 + Math.sin(st * 5) * .25; la = .25 - Math.sin(st * 5) * .25; by = -.05; break; }
       case 'flee': ra = 2.7 + Math.sin(t * 19) * .55; la = 2.7 + Math.cos(t * 17) * .55; hx = .15; hy = Math.sin(t * 3.1 + this.ph * .1) > .2 ? 1.0 * this.side : 0; gait = .15; break; // looks back over its shoulder
-      case 'call': la = 2.5; hx = .55; bx = .25; sq = .07 * Math.sin(st * 14); gait = 0; break;
+      case 'call': { const k = smooth(0, .3, st) * (1 - smooth(1.3, 1.6, st)), b = st * 11; ra = (2.55 + .5 * Math.sin(b)) * k; la = (2.55 + .5 * Math.sin(b - 1)) * k; hx = .34 * k; hz = .16 * Math.sin(b * .5) * k; bx = .10 * k; bz = .06 * Math.sin(b * .5) * k; sq = .06 * Math.sin(b) * k; gait = 0; break; } // shakes both arms at the sky
       case 'dig': ra = Math.sin(st * 26) * .9 + .9; la = Math.cos(st * 26) * .9 + .9; bx = -.8; rise = -1.1 * smooth(.2, 1.6, st); gait = 0; break;
       case 'fuse': ra = la = 2.9; hx = .2; sq = .10 * Math.sin(st * 38) + st * .22; bz = Math.sin(st * 47) * .08; gait = .3; break;
       default: if (G1.mode === 'over' && G1.overT > 3 + this.beat * 2) { const b = (U.uTime.value + this.beat) * 7.4, h = Math.abs(Math.sin(b)); rise = h * .16 / Math.sqrt(S); sq = (h - .5) * .20; ra = 2.5 + Math.sin(b) * .6; la = 2.5 - Math.sin(b) * .6; bz = Math.sin(b) * .20; ty = Math.sin(b * .5) * .5; rl = Math.max(0, Math.sin(b)) * .7; ll = Math.max(0, -Math.sin(b)) * .7; hz = Math.sin(b) * .2; gait = .4; } // the dance: all on one beat
@@ -222,7 +226,7 @@ class Gob {
     g.position.copy(this.pos); g.position.y += rise * S; const dn = A.dn = damp(A.dn || 0, down, 16, dt); g.rotation.set(-1.42 * dn, this.yaw, 0, 'YXZ'); g.position.y += .13 * S * dn; if (s === 'leap') { g.rotation.x = clamp(-this.vel.y * -.05 - .12, -.5, .4); }
     const q = 1 + clamp(A.sq.step(dt, sq) + (this.air ? clamp(this.vel.y * .010, -.06, .09) : 0), -.34, .30), qq = 1 / Math.sqrt(q); g.scale.set(this.base.x * qq, this.base.y * q, this.base.z * qq);
     if (this.fig) { const F = FIG[this.fk]; this.fig.mesh.geometry = dist > 5 * Math.sqrt(S) ? F.far : F.g; }
-    if (this.fig) this.figPose(w, sw, 0, Math.max(0, rise) * S); else [this.rL, this.lL].forEach((q2, i) => { // a stiff leg points at its foot
+    this.fdt = dt; if (this.fig) { this.figPose(w, sw, 0, Math.max(0, rise) * S); if (this.type === 'ogre') this.lug(); } else [this.rL, this.lL].forEach((q2, i) => { // a stiff leg points at its foot
       const o = this.footAt(i, _a, Math.max(0, rise) * S, 1), k = this.pl, fx2 = clamp(-o.z / .27, -.8, .8), sx = clamp((o.x - q2.position.x) / .27, -.4, .4), a = Math.asin(fx2); q2.rotation.x = lerp(q2.rotation.x, a, k); q2.rotation.z = Math.asin(sx) * k; q2.position.y = lerp(.27, .27 * Math.cos(a) + clamp(o.y, -.1, .2), k);
     });
   }
@@ -258,7 +262,7 @@ class Gob {
     this.state = 'dead'; this.remove = true; if (!quiet) return; }
   /* A fall: thrown the way the dart flew, turning about the hips, limp in the air. On the ground it tips over like a felled post, bounces, and follows the slope. */
   die(dir, power) {
-    this.set('dead'); const z = Math.sqrt(this.size), big = this.size > 1.9, d = Math.hypot(dir.x, dir.z) || 1; this.dx = dir.x / d; this.dz = dir.z / d; if (d < .05) this.dx = 1;
+    this.set('dead'); if (this.load) { scene.remove(this.load); this.load = null; } const z = Math.sqrt(this.size), big = this.size > 1.9, d = Math.hypot(dir.x, dir.z) || 1; this.dx = dir.x / d; this.dz = dir.z / d; if (d < .05) this.dx = 1;
     this.fv = big ? V(dir.x * power * .25, 0, dir.z * power * .25) : V(dir.x * power, rnd(2.8, 4.2), dir.z * power).multiplyScalar(1 / z); this.th = 0; this.om = big ? .25 : (Math.random() < .3 ? 9.5 : rnd(2.6, 4.2)) / z; this.qy = new T.Quaternion().setFromEuler(new T.Euler(0, this.yaw, 0)); this.pc = this.pos.clone(); this.pc.y += .36 * this.size; this.laid = 0; this.kick = rnd(TAU); this.jolt(dir, power * 1.4);
     const f = this.dx * -Math.sin(this.yaw) + this.dz * -Math.cos(this.yaw); this.fwd = f; // thrown on its face or on its back
   }
@@ -287,28 +291,56 @@ class Gob {
     [['R', this.rL, this.rA, 1], ['L', this.lL, this.lA, -1]].forEach(([n, l, a, d], i) => {
       const th = l.rotation.x * .85 + c * 1.1; F.turn('leg' + n, th, 0, d * .06); F.turn('shin' + n, -c * 2.1 - (limp ? .5 : 0), 0, 0); F.turn('foot' + n, c - l.rotation.x * .3, 0, 0);
       if (legs) { const f = this.feet[i]; bendLeg(F, n, drop[i], hip, f.k < 0 ? -f.heel * 1.1 : lerp(-.75, .28, smooth(.1, .9, f.k)) * w, pl); }
-      const ra = a.rotation.x, raise = sat(Math.abs(ra) / 2.4); F.hang('arm' + n, ra + hu * .6, 0, d * (.10 + br * .03) + a.rotation.z - d * .2, hang * (1 - raise * .5)); F.turn('fore' + n, elbow + raise * .35 + br * .05, 0, 0); F.turn('hand' + n, .15 + .2 * br * (1 - w), 0, 0);
+      const ra = a.rotation.x, over = smooth(1.0, 2.5, ra), low = Math.min(ra, 1.6), raise = sat(Math.abs(low) / 2.4), wag = a.rotation.z - d * .2; F.hang('arm' + n, low + hu * .6, 0, d * (.10 + br * .03) + wag, hang * (1 - raise * .5)); F.turn('fore' + n, elbow + raise * .35 + br * .05, 0, 0); F.turn('hand' + n, .15 + .2 * br * (1 - w) - over * .25, 0, 0);
+      if (over) { const back = (ra - 2.8) * .55, j = Math.sin(this.age * 9 + i * 2) * .03, hug = s === 'hurl' ? .5 : 0; const wide = (s === 'slam' || s === 'call' || s === 'flee') && this.fk !== 'ogre' ? .22 : 0; /* the ogre's coat is too tight for it */ F.raise(n, over, d * (.78 + wide - hug * .3) + wag * .5, .62 - wide * .7 + hug * .5, back * .6 - .12, d * (.10 + wide * .5 - hug * .6) + wag + j, 1, back - .22 + j); } // up past the shoulder the arm opens to the side, and the elbow stays bent
     });
+    if (this.arm && WIELD[this.type]) this.wield(sw); if (F.B.tongue1) this.loll(w);
   }
-  free() { for (const d of this.stuck) d.parent && d.parent.remove(d); scene.remove(this.g); this.mat.dispose(); }
+  /* what it holds points where the blow needs it, not wherever the wrist happens to turn: this is where, seen from its feet */
+  wield(sw) {
+    const F = this.fig, s = this.state; if (s === 'dead') return; const staff = this.type === 'shaman' || this.who === 'breu', ra = this.rA.rotation.x, over = smooth(1.2, 2.5, ra), hit = s === 'slam' ? smooth(.85, .95, this.st) * (1 - smooth(1.15, 1.45, this.st)) : s === 'wind' ? smooth(.42, .5, this.st) : 0;
+    if (staff) _w.set(.10, 1, -.12 - sw * .10); else if (this.who === 'krampus') _w.set(.42, -.34 + sw * .18, -.80); else _w.set(.58, .40 + sw * .16, -.72); // a staff is walked with, a club is carried low and out, clear of the chest
+    if (over) _w.lerp(s === 'hurl' ? _x.set(.8, .35, .5) : this.type === 'shaman' ? _x.set(0, 1, -.15) : _x.set(.22, .80, .45 + (ra - 2.6) * .8), over); if (hit) _w.lerp(_x.set(.05, staff ? -.05 : -.3, -1), hit); _w.normalize();
+    if (!this.wd) this.wd = _w.clone(); this.wd.lerp(_w, 1 - Math.exp(-(hit ? 30 : 13) * (this.fdt || .016))).normalize(); this.grip(this.wd);
+  }
+  /* the closed hand turns with what it holds: the handle lies across the palm, the knuckles go on from the forearm, and the wrist gives only so far */
+  grip(d) {
+    const F = this.fig, f = this.fist; _wq.identity(); for (const b of ['hips', 'chest', 'armR', 'foreR']) _wq.multiply(F.B[b].quaternion);
+    const k = _x.copy(f.dir).applyQuaternion(_wq), a = _w.copy(d), c = a.dot(k); a.addScaledVector(k, clamp(c, -.72, .72) - c).normalize(); k.addScaledVector(a, -k.dot(a)).normalize();
+    F.B.handR.quaternion.setFromRotationMatrix(_wm.makeBasis(k, _wv.crossVectors(a, k), a).multiply(_wn.makeBasis(f.dir, _wv.crossVectors(f.axis, f.dir), f.axis).transpose())).premultiply(_wq.invert());
+  }
+  /* the tongue hangs from the beak: it wants to point at the ground whatever the head does, arrives late, and the tip later still */
+  loll(w) {
+    const F = this.fig, B = F.B, s = this.state, t = this.age + this.beat * 9, dt = this.fdt || .016, T3 = this.tg || (this.tg = [0, 1, 2].map(i => [new Lag(150 - i * 35, 9 - i * 1.6), new Lag(120 - i * 30, 7.5 - i * 1.4)])), pitch = B.hips.rotation.x + B.chest.rotation.x + B.head.rotation.x, roll = B.hips.rotation.z + B.chest.rotation.z + B.head.rotation.z, yaw = B.head.rotation.y;
+    const wild = s === 'call' || (s === 'slam' && this.st > .3 && this.st < .95) ? 1 : 0, l = (t % 5.2) / 1.1, lick = l < 1 && !wild ? Math.sin(Math.PI * l) : 0, gust = -this.vel.length() * .045;
+    let x = clamp(-pitch * .8, -.9, .7) * .5 + gust + Math.sin(this.gp * 2) * .20 * w + Math.sin(t * 1.9) * .06 - lick * .34, z = clamp(-roll * .6 - yaw * .25, -.5, .5) + Math.sin(this.gp) * .16 * w + Math.sin(t * 1.3) * .09 + lick * Math.sin(l * 9) * .34 + wild * Math.sin(t * 17) * .30;
+    T3.forEach(([a, b], i) => { x = a.step(dt, x); z = b.step(dt, z); F.turn('tongue' + (i + 1), clamp(x, -.75, .6), 0, clamp(z, -.7, .7)); x = x * .95 - lick * .2; z *= 1.05; });
+  }
+  /* the stone of the 'hurl': dug out of the ground between its hands, and in them until it flies */
+  lug() {
+    const F = this.fig, on = this.state === 'hurl' && !this.done && this.st > .30; if (!on) { if (this.load) { scene.remove(this.load); this.load = null; } return; }
+    if (!this.load) { const m = this.load = new T.Mesh(SHOTGEO.boulder, XMAS ? XMAS.rock() : M.stone); m.castShadow = true; m.rotation.set(rnd(3), rnd(3), 0); scene.add(m); FX.dirt(_a.copy(this.pos).addScaledVector(_x.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)), this.size * .5), 1.2); }
+    this.g.updateMatrixWorld(true); const at = (n, o) => o.setFromMatrixPosition(F.B[n].matrixWorld); at('handR', _a).add(at('handL', _x)).multiplyScalar(.5); at('foreR', _w).add(at('foreL', _x)).multiplyScalar(.5); _w.subVectors(_a, _w).normalize(); this.load.position.copy(_a).addScaledVector(_w, .24 * this.size); this.load.scale.setScalar(smooth(.28, .42, this.st)); this.load.position.y = Math.max(this.load.position.y, this.pos.y + .2);
+  }
+  free() { if (this.load) scene.remove(this.load); for (const d of this.stuck) d.parent && d.parent.remove(d); scene.remove(this.g); this.mat.dispose(); }
 }
 function attackers() { let n = 0; for (const g of gobs) if (g.state === 'wind' || g.state === 'leap') n++; return n; }
 
 /* things goblins throw */
 const shots = [];
 function throwShot(kind, from, dmg, sp = 1, by = null) {
-  const m = new T.Mesh(SHOTGEO[kind], kind === 'boulder' ? M.stone : M.vc); m.castShadow = kind !== 'wisp'; m.position.copy(from); scene.add(m); const s = { kind, m, dmg, age: 0, v: V(), r: kind === 'boulder' ? .75 : kind === 'wisp' ? .3 : .14, by, hit: new Set() };
+  const m = new T.Mesh(SHOTGEO[kind], kind === 'wisp' ? M.vc : XMAS ? XMAS.rock() : kind === 'boulder' ? M.stone : M.vc); m.castShadow = kind !== 'wisp'; m.position.copy(from); scene.add(m); const s = { kind, m, dmg, age: 0, v: V(), r: kind === 'boulder' ? .75 : kind === 'wisp' ? .3 : .14, by, hit: new Set() };
   if (XMAS && by && by.raid && kind !== 'wisp') s.fort = 1; const aim = s.fort ? _b.set(0, XMAS.fort.y + rnd(2, 4), 0) : _b.copy(P.pos).setY(P.pos.y + 1).addScaledVector(P.vel, kind === 'wisp' ? 0 : .35), d = Math.hypot(aim.x - from.x, aim.z - from.z);
   if (kind === 'wisp') s.v.set(rnd(-2, 2), 3, rnd(-2, 2)); else { const v = (kind === 'boulder' ? 15 : 17) * sp, t = Math.max(d / v, .25); s.v.set((aim.x - from.x) / t, (aim.y - from.y) / t + .5 * 11 * t, (aim.z - from.z) / t); }
   shots.push(s);
 }
 const SHOTGEO = {};
-function buildShots() { buildArms(); SHOTGEO.stone = part(G.sph(.12, 7, 5), { c: 0x9a958a }); SHOTGEO.boulder = GEO.rocks[0].clone().scale(.6, .75, .65); SHOTGEO.wisp = merge([part(G.sph(.16, 12, 9), { c: 0x8dffe6, e: 4 }), part(G.sph(.24, 10, 7), { c: 0x2fae9c, e: .4 })]); }
+function buildShots() { buildArms(); if (XMAS) XMAS.shots(SHOTGEO); else { SHOTGEO.stone = part(G.sph(.12, 7, 5), { c: 0x9a958a }); SHOTGEO.boulder = GEO.rocks[0].clone().scale(.6, .75, .65); } SHOTGEO.wisp = merge([part(G.sph(.16, 12, 9), { c: 0x8dffe6, e: 4 }), part(G.sph(.24, 10, 7), { c: 0x2fae9c, e: .4 })]); }
 function updateShots(dt) {
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i], p = s.m.position, rock = s.kind === 'boulder', play = G1.mode === 'play'; s.age += dt; let end = s.age > 9;
     if (s.kind === 'wisp') { _a.copy(P.pos).setY(P.pos.y + 1.1).sub(p).normalize().multiplyScalar(6.4 + Math.min(3, G1.wave * .12)); s.v.lerp(_a, 1 - Math.exp(-1.7 * dt)); if (Math.random() < dt * 40) FX.puff(p, 0x62ffe2, 1, .3); if (s.age > 7) end = true; }
-    else { s.v.y -= (s.roll ? 16 : 11) * dt; if (s.roll) { const h = hsOf(s.v); s.m.rotateOnWorldAxis(_a.set(s.v.z, 0, -s.v.x).divideScalar(h || 1), h / s.r * dt); } else { s.m.rotation.x += dt * 8; s.m.rotation.z += dt * 5; } }
+    else { s.v.y -= (s.roll ? 16 : 11) * dt; if (s.roll) { const h = hsOf(s.v); s.m.rotateOnWorldAxis(_a.set(s.v.z, 0, -s.v.x).divideScalar(h || 1), h / s.r * dt); } else { s.m.rotation.x += dt * 8; s.m.rotation.z += dt * 5; } if (XMAS) XMAS.shed(s, dt); }
     const L = s.v.length() * dt; if (!end && s.age > .15) { _d.copy(s.v).normalize(); const q = sweep(p, _d, L, s.r * .6); if (q) { p.addScaledVector(_d, q.t); if (q.s.pad && s.kind !== 'wisp') { const k = 1.8 * (s.v.x * q.nx + s.v.y * q.ny + s.v.z * q.nz); s.v.x -= k * q.nx; s.v.y -= k * q.ny; s.v.z -= k * q.nz; q.s.pad.t = 0; Snd.at('boing', p); } else if (rock && q.s.goods) { smash(q.s.goods); } else if (q.ny && rock) s.v.y *= -.3; else { end = true; if (q.s.fort) XMAS.harm(s.dmg, p); struck(q.s, s.v.x, s.v.z, rock ? 15 : s.kind === 'stone' ? 3 : 1); } } else p.addScaledVector(s.v, dt); } else p.addScaledVector(s.v, dt);
     const dy = p.y - P.pos.y, hd = Math.hypot(p.x - P.pos.x, p.z - P.pos.z), fast = !s.roll || hsOf(s.v) > 3;
     if (play && !end && fast && !s.hit.has(P) && hd < .5 + s.r && dy > -.2 - (rock ? .5 : 0) && dy < 2.2) { s.hit.add(P); hurtPlayer(s.dmg * (s.roll ? .7 : 1), _a.copy(p).addScaledVector(s.v, -.2), rock ? 9 : 2, s.by); end = true; }
@@ -316,7 +348,7 @@ function updateShots(dt) {
     if (W.waterY > p.y - s.r * .5 && s.kind !== 'wisp' && W.depth(p.x, p.z) > s.r * .8) { splash(p, rock ? 1 : .1); scene.remove(s.m); shots.splice(i, 1); continue; }
     const gy = W.height(p.x, p.z) + s.r * .5; if (!end && p.y < gy) { if (!rock) end = true; else { // a boulder lands hard, then rolls the way the ground falls
       p.y = gy; if (!s.roll) { s.roll = true; FX.dirt(p, 2.4); WAKE.press(p.x, p.z, 2.4, 1, .3); Snd.at('slam', p); G1.shake = Math.max(G1.shake, .5 * sat(1 - hd / 22)); if (hd < 3.2 && P.pos.y - p.y < 1.2 && play && !s.hit.has(P)) { s.hit.add(P); hurtPlayer(s.dmg * .6, p, 6, s.by); } }
-      s.v.y = s.v.y < -2.5 ? s.v.y * -.32 : 0; slopeAt(p.x, p.z, _a); const k = Math.exp(-.55 * dt); s.v.x = s.v.x * k - _a.x * 11 * dt; s.v.z = s.v.z * k - _a.z * 11 * dt; WAKE.press(p.x, p.z, 1.1, 1, .05); if (Math.random() < dt * 24) FX.puff(_a.copy(p), 0xb9a878, 1, .8); if (hsOf(s.v) < 1.2 || s.age > 5.5) end = true; } }
-    if (end) { if (rock) { FX.dirt(p, 1.6); for (let j = 0; j < 9; j++) FX.emit(p.x, p.y, p.z, rnd(-4, 4), rnd(1, 5), rnd(-4, 4), j % 2 ? 0x9a958a : 0x7f7a86, rnd(.12, .3), rnd(.5, .9), { g: 11, drag: .6 }); Snd.at('crash', p); } else if (s.kind === 'wisp') { FX.puff(p, 0x62ffe2, 16, 2); Snd.at('pop', p); } else { FX.puff(p, 0x9a958a, 5, 1); Snd.at('tick', p); } scene.remove(s.m); shots.splice(i, 1); }
+      s.v.y = s.v.y < -2.5 ? s.v.y * -.32 : 0; slopeAt(p.x, p.z, _a); const k = Math.exp(-.55 * dt); s.v.x = s.v.x * k - _a.x * 11 * dt; s.v.z = s.v.z * k - _a.z * 11 * dt; WAKE.press(p.x, p.z, 1.1, 1, .05); if (Math.random() < dt * 24) { if (XMAS) XMAS.plough(s); else FX.puff(_a.copy(p), 0xb9a878, 1, .8); } if (hsOf(s.v) < 1.2 || s.age > 5.5) end = true; } }
+    if (end) { if (XMAS && s.kind !== 'wisp') { XMAS.crumble(s); Snd.at(rock ? 'crash' : 'tick', p); } else if (rock) { FX.dirt(p, 1.6); for (let j = 0; j < 9; j++) FX.emit(p.x, p.y, p.z, rnd(-4, 4), rnd(1, 5), rnd(-4, 4), j % 2 ? 0x9a958a : 0x7f7a86, rnd(.12, .3), rnd(.5, .9), { g: 11, drag: .6 }); Snd.at('crash', p); } else if (s.kind === 'wisp') { FX.puff(p, 0x62ffe2, 16, 2); Snd.at('pop', p); } else { FX.puff(p, 0x9a958a, 5, 1); Snd.at('tick', p); } scene.remove(s.m); shots.splice(i, 1); }
   }
 }

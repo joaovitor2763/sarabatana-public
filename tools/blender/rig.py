@@ -163,6 +163,47 @@ def neck(f, bones, p, o, w):
     o = np.argsort(-W, 1)[:, :4]; return o, np.take_along_axis(W, o, 1)
 
 
+def stiff(f, bones, p, o, w):
+    """what is strapped on does not bend with the limbs beside it: inside each box, [bone, x, y, z, soft edge], everything follows that one bone"""
+    ids = [q[0] for q in bones]; W = np.zeros((len(p), len(bones))); np.put_along_axis(W, o, w, 1)
+    for name, *box, soft in f['stiff']:
+        k = np.min([np.clip(np.minimum(p[:, i] - lo, hi - p[:, i]) / soft, 0, 1) for i, (lo, hi) in enumerate(box)], 0); k = k * k * (3 - 2 * k); W *= (1 - k)[:, None]; W[:, ids.index(name)] += k
+    o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); return o, w / w.sum(1, keepdims=True)
+
+
+def strapped(load, bones, p, uv, px, tri, o, w):
+    """a load on the back, told apart from the dark fur by its colour: all of it goes with one bone, and so, less and less, does the fur round it. Nothing is cut, so nothing tears. [bone, x, y, z, how much redder than blue, brighter than, how far the fur gives way], and for straps in front how many corners a piece has at least"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
+    ids = [q[0] for q in bones]; (name, *box, red, light, give), least = load[:7], load[7:]; c = px[(uv[:, 1] * (px.shape[0] - 1)).astype(int).clip(0, px.shape[0] - 1), (uv[:, 0] * (px.shape[1] - 1)).astype(int).clip(0, px.shape[1] - 1)].astype(float)[:, :3]
+    s = np.all([(p[:, i] > lo) & (p[:, i] < hi) for i, (lo, hi) in enumerate(box)], 0); key = np.unique(np.round(p * 20000).astype(int), axis=0, return_inverse=True)[1].ravel(); m = s & ((c[:, 0] > c[:, 2] * red) | (c.max(1) > light)); W = np.zeros((len(p), len(bones))); np.put_along_axis(W, o, w, 1); m &= (W[:, ids.index('head')] < .5) | (not least)  # a wooden mask is no strap
+    e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); e = np.vstack([e, e[:, ::-1]])
+    for _ in range(2):  # a dark gap in the weave belongs to the weave: most of its neighbours decide
+        n = np.zeros(key.max() + 1); t = n.copy(); np.add.at(n, key[e[:, 0]], m[e[:, 1]]); np.add.at(t, key[e[:, 0]], 1); m = s & (n[key] > .5 * t[key])
+    k = m[e[:, 0]] & m[e[:, 1]]; lab = connected_components(coo_matrix((np.ones(k.sum()), (key[e[k, 0]], key[e[k, 1]])), shape=(key.max() + 1,) * 2))[1][key]; size = np.bincount(lab[m], minlength=lab.max() + 1); m &= size[lab] >= least[0] if least else (lab == size.argmax()) | (p[:, 2] > .06)  # one piece, and what lies loose in it: a brown lock of fur in front is still fur
+    d = cKDTree(p[m]).query(p)[0]; k = np.clip(1 - d / give, 0, 1); k = k * k * (3 - 2 * k); k = np.where(m, 1, k * (1 - W[:, ids.index('head')])); W *= (1 - k)[:, None]; W[:, ids.index(name)] += k  # horns and ears turn with the head, however close they come
+    print('strapped', m.sum(), 'corners,', ((k > 0) & ~m).sum(), 'give way'); o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); return o, w / w.sum(1, keepdims=True)
+
+
+def tongue(f, bones, p, n0, uv, px, tri, o, w):
+    """a long tongue gets three bones of its own, down its length. It is told by its colour: the largest red piece, not a brown one, in the box [x, y, z, how much redder than green]"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    *box, red = f['tongue']; c = c0 = tint(uv, px); key = np.unique(np.round(p * 20000).astype(int), axis=0, return_inverse=True)[1].ravel(); m = np.all([(p[:, i] > lo) & (p[:, i] < hi) for i, (lo, hi) in enumerate(box)], 0) & (c[:, 0] > c[:, 1] * red) & (c[:, 2] > c[:, 1] * .88) & (c[:, 0] > 60)
+    e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); e = np.vstack([e, e[:, ::-1]]); near = lambda m: (lambda n, t: (np.add.at(n, key[e[:, 0]], m[e[:, 1]]), np.add.at(t, key[e[:, 0]], 1), n / np.maximum(t, 1))[2][key])(np.zeros(key.max() + 1), np.zeros(key.max() + 1))
+    for _ in range(3): m |= (near(m) > .55) & (p[:, 1] < box[1][1])  # shaded edges
+    k = m[e[:, 0]] & m[e[:, 1]]; lab = connected_components(coo_matrix((np.ones(k.sum()), (key[e[k, 0]], key[e[k, 1]])), shape=(key.max() + 1,) * 2))[1][key]; m &= lab == np.bincount(lab[m]).argmax(); same = np.zeros(key.max() + 1, bool); same[key[m]] = True; m = same[key]
+    y = p[m, 1]; top, low = y.max(), y.min(); at = lambda t: (lambda h: np.array([*[(lambda q: (q.min(0) + q.max(0)) / 2)(p[m & (np.abs(p[:, 1] - h) < .02)])[i] for i in (0,)], h, (lambda q: (q.min() + q.max()) / 2)(p[m & (np.abs(p[:, 1] - h) < .02), 2])]))(top + (low - top) * t); J = [at(t) for t in (.10, .38, .66, .97)]
+    n = len(bones); bones += [(f'tongue{i + 1}', 'head' if not i else f'tongue{i}', J[i], J[i + 1]) for i in range(3)]; W = np.zeros((len(p), n + 3)); np.put_along_axis(W, o, w, 1); t = (top - p[:, 1]) / (top - low); s = lambda a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((t - a) / (b - a), 0, 1)); a, b, d = s(.02, .20), s(.26, .52), s(.54, .80)
+    W[m] = 0; W[m, [q[0] for q in bones].index('head')] = (1 - a)[m]; W[m, n] = (a - b)[m]; W[m, n + 1] = (b - d)[m]; W[m, n + 2] = d[m]; tied = m[tri].any(1) & ~m[tri].all(1); print('tongue', m.sum(), 'corners from', top.round(3), 'to', low.round(3), 'tied to the rest by', tied.sum(), 'faces, below the mouth', (tied & (t[tri].max(1) > .25)).sum()); cut = np.where(tied & (t[tri].max(1) > .25))[0]
+    o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); w = w / w.sum(1, keepdims=True)
+    tri = np.delete(tri, cut, 0)  # where it only touches the fur of the chest it is cut loose, so neither drags the other
+    # the generator left no fur where the tongue hid it: a plain sheet of the fur's own colour, just under the front of the chest, closes what shows when it swings away
+    mid, half = np.median(p[m, 0]), .13; X, Y = np.linspace(mid - half, mid + half, 14), np.linspace(low - .06, top - .08, 14); fur = ~m & (n0[:, 2] < -.3) & (p[:, 2] < np.median(p[m, 2]) + .12); q = p[fur]
+    Z = np.array([[(lambda v: np.percentile(v, 35) if len(v) > 5 else np.nan)(q[(np.abs(q[:, 0] - x) < .03) & (np.abs(q[:, 1] - y) < .03), 2]) for x in X] for y in Y]); Z = np.where(np.isnan(Z), np.nanmedian(Z, 1)[:, None], Z); Z = ndimage.gaussian_filter(np.where(np.isnan(Z), np.nanmedian(Z), Z), 1) + .022
+    K = len(X); g = np.array([[x, y, Z[j, i]] for j, y in enumerate(Y) for i, x in enumerate(X)]); zy, zx = np.gradient(Z, Y, X); gn = np.stack([zx, zy, -np.ones_like(Z)], 2).reshape(-1, 3); gn /= np.linalg.norm(gn, axis=1, keepdims=True); i = np.array([j * K + k for j in range(K - 1) for k in range(K - 1)]); gt = np.vstack([np.stack([i, i + K, i + 1], 1), np.stack([i + 1, i + K, i + K + 1], 1)]); f0 = np.where(fur & (np.abs(p[:, 0] - mid) < half) & (p[:, 1] > low) & (p[:, 1] < top - .1))[0]; col = c0[f0]; spot = uv[f0[np.abs(col - np.percentile(col, 35, axis=0)).sum(1).argmin()]]
+    go = np.zeros((len(g), 4), o.dtype); gw = np.zeros((len(g), 4)); go[:, 0] = [q[0] for q in bones].index('chest'); gw[:, 0] = 1; print('sheet under the tongue: z', Z.min().round(3), Z.max().round(3), 'colour', c0[f0].min(0), 'spot', tint(spot[None], px)[0]); tri = np.vstack([tri, gt + len(p)])
+    return np.vstack([p, g]), np.vstack([n0, gn]), np.vstack([uv, np.tile(spot, (len(g), 1))]), tri, np.vstack([o, go]), np.vstack([w, gw])
+
+
 def flat_eyes(f, p, n):
     """the eyes are painted on a smooth plate: the skin round each one, without the hair lock in front of it, gives a curved surface that the bump is laid onto"""
     for x, y in f.get('eyes', []):
@@ -343,6 +384,9 @@ def main():
         p, n, uv, tri, px = load(src, f['tris'], not f.get('clean')); g, lo = solid(p, tri); bones = place(f, p, g, lo); body = [i for i, q in enumerate(bones) if not (('arms' in f or 'held' in f) and q[0][:3] in ('arm', 'for', 'han', 'gri'))]
         o, w = weights(p, g, lo, [bones[i] for i in body], f.get('soft', 4), f.get('reach', {}), f.get('under', {}), f.get('fade', .015)); o = np.array(body)[o]; o, w = smooth(tri, p, o, w, len(bones), f.get('smooth', 4)); spot = None
         if 'neck' in f: o, w = neck(f, bones, p, o, w)
+        if 'stiff' in f: o, w = stiff(f, bones, p, o, w)
+        for q in f.get('strapped', []): o, w = strapped(q, bones, p, uv, px, tri, o, w)
+        if 'tongue' in f: p, n, uv, tri, o, w = tongue(f, bones, p, n, uv, px, tri, o, w)
         if 'ear' in f: o, w, tri = ears(f, bones, p, uv, px, tri, o, w)
         if 'held' in f: p, n, uv, o, w, tri, px = held(f, bones, p, n, uv, px, tri, o, w)
         p, n = flat_eyes(f, p, n)

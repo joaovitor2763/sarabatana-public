@@ -6,7 +6,7 @@
 
 Todo mundo está fazendo jogos bonitos, em 3D e realistas. Mas estão fazendo um jogo a que o jogador volta?
 
-O Sarabatana roda no navegador do celular. A Paina, uma bichinha branca e fofa, sopra bolas de neve em goblins para defender a fábrica do Papai Noel. Ele foi feito em menos de três dias, de 22 a 25 de dezembro de 2026, pelo João conversando com o Claude. Um pedia, jogava e dizia o que sentia. O outro desenhava, programava e corrigia.
+O Sarabatana roda no navegador do celular. A Paina, uma bichinha branca e fofa, sopra bolas de neve em goblins para defender a fábrica do Papai Noel. Ele foi feito em menos de três dias, de 22 a 25 de dezembro de 2026, pelo João conversando com o Claude. No dia 26 continuamos trocando o que destoava. Um pedia, jogava e dizia o que sentia. O outro desenhava, programava e corrigia.
 
 O jogo já estava bonito quando percebemos que faltava o principal. As mudanças que vieram depois seguem padrões que já funcionam em jogos que muita gente repete, como Vampire Survivors, Hades e Wordle.
 
@@ -201,9 +201,13 @@ transparent background.
 
 ![O João prefere o Mac e, 37 minutos depois, aprova o Tripo e o Meshy](img/conversa-mac.jpg)
 
-Ficamos com o Tripo, pelo fal.ai: US$ 0,40 e um minuto e meio por peça. Geramos 16 e usamos 13. As outras três perderam para as que já estavam no jogo e ficaram de fora, mesmo pagas.
+Ficamos com o Tripo, pelo fal.ai: US$ 0,40 e um minuto e meio por peça. Nos dois dias geramos 26 peças de cenário e usamos 16. As outras dez não ganharam das que já estavam no jogo e ficaram de fora, mesmo pagas.
 
 ![Peças de Natal feitas no Tripo](img/tripo-dez-pecas.jpg)
+
+A árvore da praça mostra que "não" pode virar "ainda não". No dia 25 ela perdeu, porque vinha sem as luzes. No dia 26 o João mandou um print da antiga e escreveu "Essa árvore tá feia". Voltamos ao modelo recusado, acendemos 42 luzes e a estrela, e aí ele ganhou.
+
+![A árvore e os presentes da praça, dentro do jogo](img/praca.jpg)
 
 **Prompt (adaptado):**
 
@@ -224,6 +228,10 @@ A IA não segura o celular nem sente o ritmo. Isso é com você. Estes dois pedi
 - **Pedido forte:** "as vezes ela dá um flash tudo azul", "A tela toda , super rápido", "Andando e atirando ao mesmo tempo".
 
 Com o segundo, a causa apareceu: o jogo baixava a qualidade para não travar, e a troca apagava a tela por um instante.
+
+O Krampus, o chefão da quinta onda, levou boa parte de uma manhã de conversa assim. Refizemos o modelo, e o João achou o novo pior: "o Krampus antes era “maior” sabe". A ideia que resolveu também foi dele: "Talvez criar mais imagens deles para o modelo de Ia usar". Desenhamos o bicho mais largo, de frente, de costas e dos dois lados, e geramos o 3D de novo com as quatro vistas. Depois vieram o porrete de verdade e a mão fechada em volta dele, um pedido de cada vez.
+
+![O Krampus antes e depois](img/krampus-antes-depois.jpg)
 
 O que mais rendeu para nós:
 

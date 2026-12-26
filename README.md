@@ -31,7 +31,7 @@ python3 -m http.server 8000
 
 O three.js vem da internet, então é preciso estar conectado.
 
-O repositório tem cerca de 1,4 GB, quase tudo modelos, desenhos e vídeos. Para baixar só o jogo e os guias, uns 80 MB:
+O repositório tem cerca de 1,5 GB, quase tudo modelos, desenhos e vídeos. Para baixar só o jogo e os guias, uns 80 MB:
 
 ```
 git clone --filter=blob:none --sparse https://github.com/joaovitor2763/sarabatana-public
@@ -51,7 +51,8 @@ cd sarabatana-public && git sparse-checkout set a js docs
 | `tools/draw/prompts` | Os prompts dos desenhos, como foram rodados |
 | `tools/music` | Os scripts da trilha. `opcoes` tem as três primeiras ideias |
 | `galeria/floresta`, `galeria/natal` | Imagens-alvo, prints e comparações de cada rodada |
-| `galeria/videos`, `galeria/trilha` | As versões do vídeo de divulgação e das músicas |
+| `galeria/evolucao` | Cada personagem e peça, da primeira versão à atual, em 26/12 |
+| `galeria/videos`, `galeria/trilha` | As versões do vídeo de divulgação, os antes e depois em movimento, e as músicas |
 | `tools/` | Os scripts de desenho, 3D, música, vídeo e testes |
 
 Os módulos da edição de Natal estão listados no [guia dos modelos](docs/MODELOS.md#a-versão-de-natal). Os comentários do código estão em inglês.
@@ -61,4 +62,4 @@ Os módulos da edição de Natal estão listados no [guia dos modelos](docs/MODE
 - [three.js](https://threejs.org), licença MIT.
 - Fontes Bagel Fat One e Nunito, SIL Open Font License ([texto](a/OFL.txt)).
 - A trilha foi composta para o jogo e tocada com os instrumentos do MuseScore General (MIT) e do VSCO 2 Community Edition (CC0). Detalhes em [js/credits.txt](js/credits.txt).
-- Desenhos, modelos, código e texto foram feitos com IA: Claude, um modelo de imagem da OpenAI, Pixal3D e Tripo.
+- Desenhos, modelos, código e texto foram feitos com IA: Claude, modelos de imagem da OpenAI e do Google, Pixal3D e Tripo.
