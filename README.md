@@ -57,6 +57,19 @@ cd sarabatana-public && git sparse-checkout set a js docs
 
 Os módulos da edição de Natal estão listados no [guia dos modelos](docs/MODELOS.md#a-versão-de-natal). Os comentários do código estão em inglês.
 
+## Licença
+
+- **Código:** [MIT](LICENSE). Vale para `js/`, as páginas `.html` e os scripts de `tools/`.
+- **Arte e textos:** [CC BY 4.0](LICENSE-ART.txt). Vale para desenhos, modelos 3D, texturas, telas, músicas, vídeos, prompts e guias. Pode usar, mudar e vender, desde que dê o crédito, por exemplo: "Sarabatana, por João, CC BY 4.0", com o link deste repositório.
+
+Ficam fora dessas duas licenças:
+
+- As fontes em `a/*.woff2`, que seguem a [SIL Open Font License](a/OFL.txt).
+- O three.js, que vem da internet e tem licença MIT própria.
+- Os modelos de `tools/models3d/comparacao`, feitos no Meshy, no Seed3D e no TRELLIS.2 só para comparar. Seguem os termos de cada gerador.
+
+Quase toda a arte foi gerada com IA. As licenças valem para os direitos que temos sobre ela, e a lei sobre isso muda de um país para outro.
+
 ## Créditos
 
 - [three.js](https://threejs.org), licença MIT.
